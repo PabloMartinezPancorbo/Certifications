@@ -586,3 +586,90 @@ Added 24 original source-checked questions with individualized distractor explan
 ```
 
 714 total questions, 694 core; 506 more core questions needed for 20 fully unseen weighted mocks. No browser or public deployment success claimed.
+
+## Visual experience redesign — 2026-12-13
+
+Paused question expansion at 714 questions (694 core, 20 supplementary) in favour of visual learning UX, per user direction. Introduced a coherent light/dark design system: deep evergreen header, restrained semantic accent palette, editorial typography and spacing, responsive navigation, accessible focus states and reduced-motion handling. Redesigned the overview with progress-driven actions, curriculum cards and learning metrics. Replaced generic lesson flows with 30 objective-specific visual models across five reusable layouts and four bespoke diagrams (list/form example, request hierarchy, UI Policy branches, Business Rule timing). The 12 high-yield cards now use relevant concept models rather than generic placeholder diagrams. Grouped all 30 simulations in a navigable library. Existing lessons, practice questions, progress storage and exam engine retained. Browser smoke tests extended for mobile/desktop visual structure and overflow; real-browser rendering and public deployment remain unverified due to unresolved network/CI restrictions. No corporate affiliation or official endorsement is claimed.
+
+Stub-DOM regression results:
+```json
+{
+  "lessonVisualCount": 30,
+  "allObjectiveModels": true,
+  "layoutTypes": 5,
+  "specialModels": true,
+  "premiumOverview": true,
+  "completeSimLibrary": true,
+  "richHighYield": true,
+  "aclDefaultAllow": true,
+  "aclPositiveFail": true,
+  "aclPositivePass": true,
+  "aclRestrictionFail": true,
+  "fullFreshCapacity": 10,
+  "fullFreshQuestionCount": 600,
+  "repeatedFresh": 0,
+  "invalidFreshAllocation": 0,
+  "fullFreshExhausted": true,
+  "strictAllFresh": true,
+  "strictMode": true,
+  "strictDecrement": true,
+  "topicReadiness": true,
+  "strictBlocked": true,
+  "regularStillAvailable": true,
+  "stemUnique": 714,
+  "explanationsComplete": true,
+  "sourceURLs": true,
+  "multiCount": 142,
+  "domainCounts": [
+    44,
+    65,
+    136,
+    132,
+    217,
+    100
+  ],
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 694,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 714,
+  "unique": 714,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
