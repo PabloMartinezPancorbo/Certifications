@@ -144,3 +144,58 @@ Executed regression logic using the actual source and a stub document in tool ru
 ```
 
 Remaining numerical targets: 773 questions and 72 glossary entries. Browser/mobile and PDI verification and full factual audit remain pending. Attempted to open the public URL using web access; the tool reported URL inaccessible, so Pages deployment is unconfirmed.
+
+## Fifth mastery iteration — 2026-12-13
+
+Inventory: 489 questions (469 core, 20 explicitly supplementary API questions), 350 unique glossary entries, 30 simulations, 40 decision tables, 108 study/scenario cards, 30 lessons and 30 practical labs. Added 62 source-linked original scenarios and 72 glossary entries, emphasizing navigation, task management, analytics, flow branching, knowledge and scripting. Supplementary API questions are available in their own practice mode and excluded from weighted mocks and core domain readiness. Glossary count includes technical methods and terminology, not 350 independently published exam objectives. Targeted source review is not a full factual audit.
+
+Added desktop/mobile Chromium smoke test and GitHub Actions workflow; actual browser results must be confirmed from CI, not inferred from the stub tests. Executed JavaScript regression checks against current source in tool runtime:
+```json
+{
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 469,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 489,
+  "unique": 489,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+Remaining numerical target: 711 questions overall (731 if 1200 core questions are desired). Full factual audit, practical developer-instance verification and public deployment verification are outstanding; direct public URL remained inaccessible via web tool.
