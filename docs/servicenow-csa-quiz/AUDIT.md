@@ -278,3 +278,81 @@ Inventory: 581 questions (561 core, 20 supplementary), 120 multi-select, 350 glo
 ```
 
 Local Chromium and Python Playwright are installed but the container could not resolve raw.githubusercontent.com or the public GitHub Pages host, so exact source could not be transferred for a real browser run. No claim of passing browser/CI/deployment verification. Earlier CI failure logs remain unavailable. Remaining 619 questions to 1200 overall (639 core), complete claim-level source audit, browser/PDI/deployment verification.
+
+## Eighth mastery iteration — 2026-12-13
+
+Inventory: 617 questions (597 core and 20 supplementary), 129 multi-select, 350 glossary entries, 30 simulations, 40 decision tables, 108 study cards, 30 lessons and 30 practical labs. Added 36 original questions after targeted review of official documentation covering dictionary settings, cascade rules, dependent fields, CSDM v5, Security Center, preferences and upgrade management. Corrected CSDM naming in glossary and study guide (Service Instance formerly Application Service; Technology Management Service formerly Technical Service), maintaining legacy labels and existing progress IDs. Core question allocation by domain: [44,53,122,116,174,88]. Full fresh capacity increased from seven to eight 60-question weighted mocks.
+
+Expanded regression suite tests exhaustion of the entire fresh mock capacity, not just a pair of mocks. Results from executing the source and test logic with a stub document in tool runtime (not real browser):
+```json
+{
+  "fullFreshCapacity": 8,
+  "fullFreshQuestionCount": 480,
+  "repeatedFresh": 0,
+  "invalidFreshAllocation": 0,
+  "fullFreshExhausted": true,
+  "strictAllFresh": true,
+  "strictMode": true,
+  "strictDecrement": true,
+  "topicReadiness": true,
+  "strictBlocked": true,
+  "regularStillAvailable": true,
+  "stemUnique": 617,
+  "explanationsComplete": true,
+  "sourceURLs": true,
+  "multiCount": 129,
+  "domainCounts": [
+    44,
+    53,
+    122,
+    116,
+    174,
+    88
+  ],
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 597,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 617,
+  "unique": 617,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+Remaining: 583 questions to 1200 overall (603 core), full claim-level audit, real browser/PDI testing and deployment verification. Prior CI failures remain unresolved; no CI or deployment success is claimed. Distinct IDs and stems do not prove conceptual independence or accuracy.
