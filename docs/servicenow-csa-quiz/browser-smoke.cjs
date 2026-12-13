@@ -22,10 +22,22 @@ const server = http.createServer((req,res)=>{
       page.on('pageerror',e=>errors.push(e.message));
       page.on('dialog',d=>d.accept());
       await page.goto(url);
+      await page.getByRole('button',{name:'Continue learning',exact:true}).waitFor();
+      assert.equal(await page.locator('.overview-metrics .card').count(),4);
+      assert.equal(await page.locator('.overview-domain-grid .card').count(),6);
+      const noOverflow=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal viewport overflow');
+      await noOverflow();
+      await page.locator('#nav [data-tab="learn"]').click();
+      assert.equal(await page.locator('.lesson .diagram').count(),30);
+      await page.locator('[id="lesson-4.2"] summary').click();
+      await page.locator('[id="lesson-4.2"] .request-branches').waitFor();
+      await noOverflow();
+      await page.locator('[id="lesson-4.2"] summary').click();
       await page.locator('#nav [data-tab="mastery"]').click();
       await page.locator('#app').getByText('Mastery dashboard',{exact:true}).waitFor();
       await page.locator('#nav [data-tab="sim"]').click();
-      for(const button of await page.locator('[data-sim]').all()){
+      const ids=await page.locator('[data-sim]').evaluateAll(nodes=>nodes.map(n=>n.dataset.sim));assert.equal(new Set(ids).size,30);
+      for(const id of ids){const button=page.locator('[data-sim="'+id+'"]');
         await button.click();await page.locator('#simresult').waitFor();
         assert((await page.locator('#simresult').textContent()).trim().length>0);
       }
@@ -35,10 +47,12 @@ const server = http.createServer((req,res)=>{
       await page.locator('#nav [data-tab="learn"]').click();
       await page.locator('#app details').first().locator('summary').click();
       await page.locator('#app [data-learn]').first().click();
+      await noOverflow();
       await page.reload();
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('csa-visual-academy-v1')).learned['1.1']),true);
       await page.locator('#nav [data-tab="practice"]').click();
       await page.locator('[data-start="exam"]').click();
+      await noOverflow();
       assert.match(await page.locator('#app').textContent(),/Question 1 \/ 60/);
       assert.match(await page.locator('#app').textContent(),/60\/60 unseen at start/);
       await page.locator('[data-choice]').first().click();
