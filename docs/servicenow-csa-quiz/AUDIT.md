@@ -92,3 +92,55 @@ Added reproducible Node regression script at test.cjs. Its JavaScript checks wer
 ```
 
 GitHub Pages URL was attempted, but the web tool could not access it. Public deployment remains unconfirmed. Outstanding: diverse question expansion to 1200, glossary to 350, simulations to 30, tables to 40; real-browser/mobile, actual PDI and claim-level verification. Study-card and lab numerical targets now met.
+
+## Fourth mastery iteration — 2026-12-13
+
+Inventory: 427 questions, 278 unique glossary entries, 30 simulations, 40 decision tables, 108 study/scenario cards, 30 lessons and 30 practical labs. Added 28 source-linked original questions, 46 glossary entries, 12 tables and six interactive models covering personalization, notifications, catalog UI policies, CMDB Health and update-set context/preview. Official documentation retrieved for the targeted expansion; this is not an independent audit of every legacy or new claim. New tracking distinguishes exposures from answered questions, migrates old answered IDs without changing local storage key, records mock history and unseen-at-start scores, adds flag for review, and counts omitted mock answers as incorrect. Earlier app versions did not record viewed-only questions; historical unseen status cannot be reconstructed fully.
+
+Executed regression logic using the actual source and a stub document in tool runtime (not a real browser):
+```json
+{
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 427,
+  "unique": 427,
+  "glossaryCount": 278,
+  "glossaryUnique": 278,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+Remaining numerical targets: 773 questions and 72 glossary entries. Browser/mobile and PDI verification and full factual audit remain pending. Attempted to open the public URL using web access; the tool reported URL inaccessible, so Pages deployment is unconfirmed.
