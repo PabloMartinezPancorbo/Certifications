@@ -356,3 +356,79 @@ Expanded regression suite tests exhaustion of the entire fresh mock capacity, no
 ```
 
 Remaining: 583 questions to 1200 overall (603 core), full claim-level audit, real browser/PDI testing and deployment verification. Prior CI failures remain unresolved; no CI or deployment success is claimed. Distinct IDs and stems do not prove conceptual independence or accuracy.
+
+## Ninth mastery iteration — 2026-12-13
+
+Inventory: 646 questions (626 core, 20 supplementary), 131 multi-select, 350 glossary entries, 30 simulations, 40 tables, 108 cards, 30 lessons and 30 labs. Added 29 original, source-linked questions covering installation compatibility and scheduling, dependencies, workspace preferences, ACL configuration and workflow errors/approvals. Reviewed the relevant official Zurich documentation. This is targeted review, not full independent factual auditing. Core question counts by domain [44,65,122,124,183,88]. Strict fresh mock capacity is now 10 weighted 60-question mocks. Regression logic executed against current source in a stub document:
+```json
+{
+  "fullFreshCapacity": 10,
+  "fullFreshQuestionCount": 600,
+  "repeatedFresh": 0,
+  "invalidFreshAllocation": 0,
+  "fullFreshExhausted": true,
+  "strictAllFresh": true,
+  "strictMode": true,
+  "strictDecrement": true,
+  "topicReadiness": true,
+  "strictBlocked": true,
+  "regularStillAvailable": true,
+  "stemUnique": 646,
+  "explanationsComplete": true,
+  "sourceURLs": true,
+  "multiCount": 131,
+  "domainCounts": [
+    44,
+    65,
+    122,
+    124,
+    183,
+    88
+  ],
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 626,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 646,
+  "unique": 646,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+Public CV project listing independently verified at https://pablomartinezpancorbo.github.io/ and clicking its CSA project link returned the live academy HTML shell at https://pablomartinezpancorbo.github.io/Certifications/servicenow-csa-quiz/ . This confirms public page availability, not successful client-side execution, current content version, or CI success. Earlier direct URL retrieval failures and browser CI failure remain unresolved; browser and PDI testing outstanding. Remaining: 554 questions to 1200 overall (574 core) and whole-bank factual verification.
