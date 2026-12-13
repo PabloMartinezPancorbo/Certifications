@@ -207,3 +207,74 @@ Inventory: 555 questions (535 core, 20 supplementary), 109 multi-select, 350 glo
 Regression logic executed against fetched app source with stub document: 555 unique IDs, 555 distinct normalized exact stems, complete explanations, all question source URL hosts under servicenow.com, 0 invalid references, 30/30 objective coverage, core counts by domain [38,34,122,108,145,88], correct mock allocation [4,6,12,12,18,8], perfect scoring and zero overlap for consecutive fresh mocks. All existing simulator and history checks passed. URL host checks do not validate every link or every claim; distinct exact stems do not establish conceptual independence.
 
 CI remains unresolved: prior GitHub workflow runs failed with missing step summaries and log blob 404; local container could not resolve github.com to clone. Separated Node logic and Chromium browser into independent jobs to improve diagnosis; no browser pass confirmed. Latest workflow metadata: [{"id":49053647658,"name":"CSA Visual Academy tests","status":"completed","conclusion":"failure"}]. Outstanding: 645 questions to 1200 overall (665 to 1200 core), independent source audit, actual browser and PDI verification, public deployment confirmation.
+
+## Seventh mastery iteration — 2026-12-13
+
+Inventory: 581 questions (561 core, 20 supplementary), 120 multi-select, 350 glossary entries, 30 simulations, 40 tables, 108 cards, 30 lessons and 30 labs. Added 26 original source-linked scenarios covering navigation, installation, preferences, Virtual Agent and security. Targeted Zurich documentation reviewed; complete factual audit is outstanding. Domain counts [44,43,122,116,148,88]; normalized exact unique stems 581. Strict unseen mocks enforce freshness for each weighted domain; capacity starts at seven non-overlapping 60-question mocks. Topic-level readiness tracks all 30 objectives. Stub-environment regression results:
+```json
+{
+  "strictAllFresh": true,
+  "strictMode": true,
+  "strictDecrement": true,
+  "topicReadiness": true,
+  "strictBlocked": true,
+  "regularStillAvailable": true,
+  "stemUnique": 581,
+  "explanationsComplete": true,
+  "sourceURLs": true,
+  "multiCount": 120,
+  "domainCounts": [
+    44,
+    43,
+    122,
+    116,
+    148,
+    88
+  ],
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 561,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 581,
+  "unique": 581,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+Local Chromium and Python Playwright are installed but the container could not resolve raw.githubusercontent.com or the public GitHub Pages host, so exact source could not be transferred for a real browser run. No claim of passing browser/CI/deployment verification. Earlier CI failure logs remain unavailable. Remaining 619 questions to 1200 overall (639 core), complete claim-level source audit, browser/PDI/deployment verification.
