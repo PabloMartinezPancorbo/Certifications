@@ -1,0 +1,30 @@
+name: CSA Visual Academy tests
+on:
+  push:
+    paths:
+      - 'docs/servicenow-csa-quiz/**'
+      - '.github/workflows/csa-visual-tests.yml'
+  pull_request:
+    paths:
+      - 'docs/servicenow-csa-quiz/**'
+      - '.github/workflows/csa-visual-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Content and logic tests
+        run: node docs/servicenow-csa-quiz/test.cjs
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and mobile smoke tests
+        run: node docs/servicenow-csa-quiz/browser-smoke.cjs
