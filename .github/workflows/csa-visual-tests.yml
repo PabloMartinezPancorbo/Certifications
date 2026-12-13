@@ -12,9 +12,10 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  logic:
+    name: Content and logic (Node)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +23,15 @@ jobs:
           node-version: '22'
       - name: Content and logic tests
         run: node docs/servicenow-csa-quiz/test.cjs
+  browser:
+    name: Desktop and mobile (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install pinned browser test dependency
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
       - name: Install Chromium
