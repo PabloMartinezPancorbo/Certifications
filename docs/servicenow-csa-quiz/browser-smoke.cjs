@@ -36,6 +36,8 @@ const server = http.createServer((req,res)=>{
         const lesson=page.locator('[id="'+id+'"]');
         await lesson.locator('summary').click();
         await lesson.locator('.diagram-stage').waitFor();
+        assert.equal(await lesson.locator('.diagram-stage .diagram-branch,.diagram-stage .diagram-pipeline,.diagram-stage .diagram-box').count(),0);
+
         assert.equal(await lesson.locator('.lesson-chapters').count(),1);
         assert.equal(await lesson.locator('[data-mini-check]').count(),1);
         assert(await lesson.locator('.chapter-block').count()>=4);
@@ -47,6 +49,19 @@ const server = http.createServer((req,res)=>{
         assert(diagramFits,'Diagram overflow: '+id+' at '+viewport.width);
         await lesson.locator('summary').click();
       }
+      const policy=page.locator('[id="lesson-6.1"]');
+      await policy.locator('summary').click();
+      const field=policy.locator('[data-policy-field]');
+      assert.equal(await field.textContent(),'Required');
+      await policy.locator('[data-policy-reverse]').uncheck();
+      await policy.locator('[data-policy-category]').selectOption('software');
+      assert.equal(await field.textContent(),'Required');
+      await policy.locator('[data-policy-reverse]').check();
+      assert.equal(await field.textContent(),'Optional');
+      await policy.locator('[data-policy-category]').selectOption('hardware');
+      assert.equal(await field.textContent(),'Required');
+      await noOverflow();
+      await policy.locator('summary').click();
       const scope=page.locator('[id="lesson-2.2"]');
       await scope.locator('summary').click();
       await scope.locator('.scope-matrix').waitFor();
