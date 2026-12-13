@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const base = __dirname;
 const server = http.createServer((req,res)=>{
-  const file = {'/':'index.html','/index.html':'index.html','/content.js':'content.js'}[req.url];
+  const file = {'/':'index.html','/index.html':'index.html','/content.js':'content.js','/official-visuals.js':'official-visuals.js'}[req.url];
   if(!file){res.writeHead(404);return res.end('not found');}
   res.writeHead(200,{'Content-Type':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8'});
   res.end(fs.readFileSync(path.join(base,file)));
@@ -19,6 +19,12 @@ const server = http.createServer((req,res)=>{
     for(const viewport of [{width:1440,height:900},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
       const context=await browser.newContext({viewport});
       const page=await context.newPage();const errors=[];
+      // Test layout deterministically; external availability is not a browser regression.
+      await page.route(/^https:\/\/[^/]+\.servicenow\.com\//,route=>{
+        if(route.request().resourceType()!=='image')return route.continue();
+        if(route.request().url().includes('incident_form_2x_78ac222d33'))return route.abort('failed');
+        return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#d1d5db"/></svg>'});
+      });
       page.on('pageerror',e=>errors.push(e.message));
       page.on('dialog',d=>d.accept());
       await page.goto(url);
@@ -29,6 +35,9 @@ const server = http.createServer((req,res)=>{
       await noOverflow();
       await page.locator('#nav [data-tab="learn"]').click();
       assert.equal(await page.locator('.lesson .diagram').count(),30);
+      assert.equal(await page.locator('.lesson .official-visuals').count(),30);
+      assert(await page.locator('.lesson .official-image img').count()>=98);
+      assert.match(await page.locator('.visual-coverage').textContent(),/30\/30 objectives with images/);
       const navFits=await page.locator('#nav').evaluate(el=>[...el.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+2}));
       assert(navFits,'Every navigation tab should fit at '+viewport.width);
       const lessonIds=await page.locator('.lesson').evaluateAll(nodes=>nodes.map(n=>n.id));
@@ -36,6 +45,14 @@ const server = http.createServer((req,res)=>{
         const lesson=page.locator('[id="'+id+'"]');
         await lesson.locator('summary').click();
         await lesson.locator('.diagram-stage').waitFor();
+        assert(await lesson.locator('.official-image').count()>0);
+        if(id==='lesson-1.1'){
+          const failed=lesson.locator('.official-image').first();
+          await failed.scrollIntoViewIfNeeded();
+          await failed.locator('.official-image-fallback').waitFor({state:'visible'});
+          assert.equal(await failed.locator('img').isVisible(),false);
+          assert.match(await failed.getAttribute('href'),/^https:\/\//);
+        }
         assert.equal(await lesson.locator('.diagram-stage .diagram-branch,.diagram-stage .diagram-pipeline,.diagram-stage .diagram-box').count(),0);
 
         assert.equal(await lesson.locator('.lesson-chapters').count(),1);
