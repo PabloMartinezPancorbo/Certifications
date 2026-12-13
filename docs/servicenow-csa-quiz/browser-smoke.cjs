@@ -41,6 +41,18 @@ const server = http.createServer((req,res)=>{
         assert(diagramFits,'Diagram overflow: '+id+' at '+viewport.width);
         await lesson.locator('summary').click();
       }
+      const scope=page.locator('[id="lesson-2.2"]');
+      await scope.locator('summary').click();
+      await scope.locator('.scope-matrix').waitFor();
+      await scope.locator('[data-mini-answer="1"]').click();
+      assert.match(await scope.locator('.micro-feedback').textContent(),/Not quite/);
+      await scope.locator('[data-mini-answer="0"]').click();
+      assert.match(await scope.locator('.micro-feedback').textContent(),/Correct/);
+      await scope.getByRole('button',{name:'Explain Personalise',exact:true}).click();
+      await page.locator('#reference-dialog[open]').waitFor();
+      assert.match(await page.locator('#reference-body').textContent(),/Personalisation/);
+      await page.keyboard.press('Escape');
+      await scope.locator('summary').click();
       await page.locator('[id="lesson-1.1"] summary').click();
       await page.locator('[id="lesson-1.1"] .concept-strip [data-concept]').first().click();
       await page.locator('#reference-dialog[open]').waitFor();
