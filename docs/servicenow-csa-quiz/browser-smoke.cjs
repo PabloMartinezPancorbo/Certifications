@@ -36,6 +36,12 @@ const server = http.createServer((req,res)=>{
         const lesson=page.locator('[id="'+id+'"]');
         await lesson.locator('summary').click();
         await lesson.locator('.diagram-stage').waitFor();
+        assert.equal(await lesson.locator('.lesson-chapters').count(),1);
+        assert.equal(await lesson.locator('[data-mini-check]').count(),1);
+        assert(await lesson.locator('.chapter-block').count()>=4);
+        if(await lesson.locator('[data-secondary-model]').count()){const section=lesson.locator('[data-secondary-model]');assert(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Secondary diagram overflow: '+id);}
+        if(await lesson.locator('.fact-more').count()){await lesson.locator('.fact-more summary').click();await noOverflow();}
+
         await noOverflow();
         const diagramFits=await lesson.locator('.diagram-stage').evaluate(el=>el.scrollWidth<=el.clientWidth+2);
         assert(diagramFits,'Diagram overflow: '+id+' at '+viewport.width);
