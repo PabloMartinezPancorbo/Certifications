@@ -51,3 +51,44 @@ Full browser/mobile and deployment testing; source verification for every legacy
 Current inventory supersedes the earlier snapshot: 360 questions, 193 unique glossary concepts, 18 interactive simulations, 30 lessons, 30 labs, 17 decision tables and 69 study/scenario cards. Added 64 distinct glossary concepts and 36 original scenarios based on targeted primary-documentation review. Corrected the knowledge base contributor exception in csa052 while preserving its identifier. Six new simulations cover knowledge eligibility, query grouping, client script events, data pills, data policies and reference storage.
 
 Regression checks executed against the actual content and inline app script in a stub document: no rendering exceptions across tabs and 18 simulations, correct knowledge contributor exception and property-dependent denial, correct two-versus-three query matches, and 100% mock score on a correct answer set. 360 unique question IDs and no invalid answer indices or missing references. Not full browser tests. GitHub Pages live URL could not be retrieved via the available web tool; deployment remains independently unconfirmed. Targeted documentation review is not a complete factual audit. Outstanding targets: 1200 questions, 350 concepts, 30 simulations, 40 tables, 100 cards, actual browser and developer-instance verification.
+
+## Third mastery iteration — 2026-12-13
+
+Current inventory: 399 questions, 232 unique glossary entries, 24 simulations, 28 decision tables, 108 study/scenario cards, 30 lessons and 30 practical labs. Added 39 original questions and associated glossary entries/cards, 11 tables and 6 simulations focused on previously underrepresented instance cloning, installation, form configuration, analytics, Virtual Agent and Security Center objectives. Source links were reviewed against official documentation search results; full claim-level independent audit is still pending. The new glossary entries include overlapping learning concepts and distinct terminology; card count is not a count of unique underlying concepts.
+
+Added reproducible Node regression script at test.cjs. Its JavaScript checks were executed against fetched source files in the tool runtime (not a real browser or Node process). Results:
+```json
+{
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 399,
+  "unique": 399,
+  "glossaryCount": 232,
+  "glossaryUnique": 232,
+  "simulationCount": 24,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 28,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+GitHub Pages URL was attempted, but the web tool could not access it. Public deployment remains unconfirmed. Outstanding: diverse question expansion to 1200, glossary to 350, simulations to 30, tables to 40; real-browser/mobile, actual PDI and claim-level verification. Study-card and lab numerical targets now met.
