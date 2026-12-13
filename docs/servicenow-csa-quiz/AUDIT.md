@@ -199,3 +199,11 @@ Added desktop/mobile Chromium smoke test and GitHub Actions workflow; actual bro
 ```
 
 Remaining numerical target: 711 questions overall (731 if 1200 core questions are desired). Full factual audit, practical developer-instance verification and public deployment verification are outstanding; direct public URL remained inaccessible via web tool.
+
+## Sixth mastery iteration — 2026-12-13
+
+Inventory: 555 questions (535 core, 20 supplementary), 109 multi-select, 350 glossary entries, 30 simulations, 40 decision tables, 108 study/scenario cards, 30 lessons and 30 labs. Added 66 original higher-difficulty questions (21 multi-select) with individualized distractor explanations and direct official documentation links. Focus: flow execution roles, subflow isolation, ACL evaluation, import matching and mandatory enforcement, form configuration, catalog eligibility, UI policy inheritance and deployment. Targeted primary documentation was retrieved for these scenarios; whole-bank independent factual audit remains unfinished.
+
+Regression logic executed against fetched app source with stub document: 555 unique IDs, 555 distinct normalized exact stems, complete explanations, all question source URL hosts under servicenow.com, 0 invalid references, 30/30 objective coverage, core counts by domain [38,34,122,108,145,88], correct mock allocation [4,6,12,12,18,8], perfect scoring and zero overlap for consecutive fresh mocks. All existing simulator and history checks passed. URL host checks do not validate every link or every claim; distinct exact stems do not establish conceptual independence.
+
+CI remains unresolved: prior GitHub workflow runs failed with missing step summaries and log blob 404; local container could not resolve github.com to clone. Separated Node logic and Chromium browser into independent jobs to improve diagnosis; no browser pass confirmed. Latest workflow metadata: [{"id":49053647658,"name":"CSA Visual Academy tests","status":"completed","conclusion":"failure"}]. Outstanding: 645 questions to 1200 overall (665 to 1200 core), independent source audit, actual browser and PDI verification, public deployment confirmation.
