@@ -16,7 +16,7 @@ const server = http.createServer((req,res)=>{
   const browser=await chromium.launch({headless:true});
   try {
     const url='http://127.0.0.1:'+server.address().port+'/';
-    for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+    for(const viewport of [{width:1440,height:900},{width:768,height:1024},{width:390,height:844},{width:320,height:700}]){
       const context=await browser.newContext({viewport});
       const page=await context.newPage();const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
@@ -29,10 +29,18 @@ const server = http.createServer((req,res)=>{
       await noOverflow();
       await page.locator('#nav [data-tab="learn"]').click();
       assert.equal(await page.locator('.lesson .diagram').count(),30);
-      await page.locator('[id="lesson-4.2"] summary').click();
-      await page.locator('[id="lesson-4.2"] .request-branches').waitFor();
-      await noOverflow();
-      await page.locator('[id="lesson-4.2"] summary').click();
+      const navFits=await page.locator('#nav').evaluate(el=>[...el.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+2}));
+      assert(navFits,'Every navigation tab should fit at '+viewport.width);
+      const lessonIds=await page.locator('.lesson').evaluateAll(nodes=>nodes.map(n=>n.id));
+      for(const id of lessonIds){
+        const lesson=page.locator('[id="'+id+'"]');
+        await lesson.locator('summary').click();
+        await lesson.locator('.diagram-stage').waitFor();
+        await noOverflow();
+        const diagramFits=await lesson.locator('.diagram-stage').evaluate(el=>el.scrollWidth<=el.clientWidth+2);
+        assert(diagramFits,'Diagram overflow: '+id+' at '+viewport.width);
+        await lesson.locator('summary').click();
+      }
       await page.locator('#nav [data-tab="mastery"]').click();
       await page.locator('#app').getByText('Mastery dashboard',{exact:true}).waitFor();
       await page.locator('#nav [data-tab="sim"]').click();
