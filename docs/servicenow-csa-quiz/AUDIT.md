@@ -506,3 +506,83 @@ Added ten reference-linked core scenarios; full claim-level audit remains pendin
   "cardCount": 108
 }
 ```
+
+## Focused ACL and data management audit — 2026-12-13
+
+Added 24 original source-checked questions with individualized distractor explanations. Corrected legacy questions mastery035 and advanced001, glossary, mastery card, decision tables, visual guide, and simulator: failing matching Deny-Unless blocks access; where all matching restrictions pass, absence of a matching Allow-If has documented default-permit semantics, distinct from failed applicable positive rules. Other ACL layers still apply. Also corrected misleading first-match wording for positive ACL specificity. Zurich documentation (November 17, 2025) and Brazil documentation (October 27, 2026) agree on the no-match fallback. Existing question IDs retained; previous answer history may reflect earlier content, not the revised semantics. New questions cover event script lifecycle and IRE authority/precedence. Full-bank audit and live PDI verification remain outstanding. Regression results from stub DOM:
+```json
+{
+  "aclDefaultAllow": true,
+  "aclPositiveFail": true,
+  "aclPositivePass": true,
+  "aclRestrictionFail": true,
+  "fullFreshCapacity": 10,
+  "fullFreshQuestionCount": 600,
+  "repeatedFresh": 0,
+  "invalidFreshAllocation": 0,
+  "fullFreshExhausted": true,
+  "strictAllFresh": true,
+  "strictMode": true,
+  "strictDecrement": true,
+  "topicReadiness": true,
+  "strictBlocked": true,
+  "regularStillAvailable": true,
+  "stemUnique": 714,
+  "explanationsComplete": true,
+  "sourceURLs": true,
+  "multiCount": 142,
+  "domainCounts": [
+    44,
+    65,
+    136,
+    132,
+    217,
+    100
+  ],
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 694,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 714,
+  "unique": 714,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
+
+714 total questions, 694 core; 506 more core questions needed for 20 fully unseen weighted mocks. No browser or public deployment success claimed.
