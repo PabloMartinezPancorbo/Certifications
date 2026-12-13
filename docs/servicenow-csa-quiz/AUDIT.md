@@ -432,3 +432,77 @@ Inventory: 646 questions (626 core, 20 supplementary), 131 multi-select, 350 glo
 ```
 
 Public CV project listing independently verified at https://pablomartinezpancorbo.github.io/ and clicking its CSA project link returned the live academy HTML shell at https://pablomartinezpancorbo.github.io/Certifications/servicenow-csa-quiz/ . This confirms public page availability, not successful client-side execution, current content version, or CI success. Earlier direct URL retrieval failures and browser CI failure remain unresolved; browser and PDI testing outstanding. Remaining: 554 questions to 1200 overall (574 core) and whole-bank factual verification.
+
+## Additional security and data integrity scenarios
+
+Added ten reference-linked core scenarios; full claim-level audit remains pending. Regression results (stub DOM):
+```json
+{
+  "fullFreshCapacity": 10,
+  "fullFreshQuestionCount": 600,
+  "repeatedFresh": 0,
+  "invalidFreshAllocation": 0,
+  "fullFreshExhausted": true,
+  "strictAllFresh": true,
+  "strictMode": true,
+  "strictDecrement": true,
+  "topicReadiness": true,
+  "strictBlocked": true,
+  "regularStillAvailable": true,
+  "stemUnique": 690,
+  "explanationsComplete": true,
+  "sourceURLs": true,
+  "multiCount": 138,
+  "domainCounts": [
+    44,
+    65,
+    136,
+    132,
+    193,
+    100
+  ],
+  "coreOnly": true,
+  "optionalOnly": true,
+  "coreCount": 670,
+  "excluded": true,
+  "included": true,
+  "mandatory": true,
+  "optional": true,
+  "blocked": true,
+  "ready": true,
+  "idempotent": true,
+  "viewed": true,
+  "missed": true,
+  "history": true,
+  "historyRendered": true,
+  "errors": [],
+  "coverage": 30,
+  "invalid": 0,
+  "questionCount": 690,
+  "unique": 690,
+  "glossaryCount": 350,
+  "glossaryUnique": 350,
+  "simulationCount": 30,
+  "allocation": [
+    4,
+    6,
+    12,
+    12,
+    18,
+    8
+  ],
+  "perfect": true,
+  "overlap": 0,
+  "contributor": true,
+  "restrict": true,
+  "queryA": true,
+  "queryB": true,
+  "clone": true,
+  "form": true,
+  "analytics": true,
+  "va": true,
+  "tableCount": 40,
+  "labCount": 30,
+  "cardCount": 108
+}
+```
