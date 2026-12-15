@@ -1,7 +1,7 @@
 // Checks the question bank and the option shuffle. Run with `npm test`.
 import { validateBank, shuffleOptions, isAnswerCorrect } from '../../shared/exam-kit/scoring.js';
 import { questions } from '../src/data/questions.js';
-import { domains } from '../src/exam.config.js';
+import { domains } from '../src/data/domains.js';
 import { skills, MIN_PER_SKILL } from '../src/data/skills.js';
 
 const problems = validateBank(domains, questions, skills, MIN_PER_SKILL);
@@ -44,3 +44,27 @@ if (ids.length !== 75 || new Set(ids).size !== 75) {
   process.exit(1);
 }
 console.log('Mock exam domain split', mockDomains);
+
+// Diagrams and cheatsheet: every diagram lays out cleanly on desktop and phone,
+// every lesson has its docs link, distinction and practice, every domain has traps
+// and comparisons.
+import { checkSpec, specFromSteps } from '../../shared/exam-kit/diagram-geometry.js';
+import { diagrams } from '../src/visuals/diagrams.js';
+import { lessons } from '../src/data/lessons.js';
+import { compare, traps } from '../src/data/cheatsheet-extras.js';
+const vproblems = [];
+for (const l of lessons) {
+  const spec = l.diagram ? diagrams[l.diagram] : specFromSteps({ id: l.id, title: l.title, doc: { url: l.doc }, steps: l.steps, topology: l.topology });
+  if (!spec) vproblems.push(`Lesson ${l.id}: missing diagram ${l.diagram}`);
+  else vproblems.push(...checkSpec(spec));
+  if (!/^https:\/\/docs\.aws\.amazon\.com\//.test(l.doc)) vproblems.push(`Lesson ${l.id}: docs link`);
+  if (!l.distinction || !l.practice) vproblems.push(`Lesson ${l.id}: missing distinction or practice`);
+}
+for (const d of domains) {
+  if (!lessons.some((l) => l.domain === d.id)) vproblems.push(`Domain ${d.id}: no architecture lessons`);
+  if (!(traps[d.id] || []).length) vproblems.push(`Domain ${d.id}: no exam traps`);
+  if (!(compare[d.id] || []).length) vproblems.push(`Domain ${d.id}: no comparisons`);
+  for (const c of compare[d.id] || []) if (!c.resources?.length) vproblems.push(`Domain ${d.id}: comparison "${c.topic}" has no docs link`);
+}
+if (vproblems.length) { console.error(vproblems.join('\n')); process.exit(1); }
+console.log(`${lessons.length} lessons, ${Object.keys(diagrams).length} hand-drawn diagrams: layout OK on desktop and phone.`);

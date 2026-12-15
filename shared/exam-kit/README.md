@@ -42,3 +42,13 @@ set in the DevOps app's config.
 
 If Actions can't run, build with esbuild and commit `docs/<app>/` directly;
 see the commit "Publish DevOps Pro quiz build" for the exact commands.
+
+## Diagrams and labs
+
+- `FlowDiagram.jsx` draws an animated architecture from a spec (nodes on a
+  grid, lanes for accounts/Regions, edges with moving packets, a step-by-step
+  walkthrough). Phones get a one-column layout automatically.
+- `diagram-geometry.js` has the layout maths, `specFromSteps()` (build a spec
+  from a list of steps) and `checkSpec()` (tests fail on overlaps or long labels).
+- `Lab.jsx` gives the controls | visual | readout frame used by interactive labs.
+- Apps plug extra cheatsheet content in with `config.renderItem(item)`.
