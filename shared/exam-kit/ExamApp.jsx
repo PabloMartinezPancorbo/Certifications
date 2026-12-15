@@ -250,7 +250,7 @@ export default function ExamApp({ config }) {
   const { domains, questions, passMark } = config;
   const storeKey = `exam-kit:${config.code}`;
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState(() => config.code === 'DOP-C02' && window.location.hash === '#cheatsheet' ? 'cheatsheet' : 'overview');
   const [expanded, setExpanded] = useState({});
   const [selected, setSelected] = usePersistentState(`${storeKey}:selected`, {});
   const [revealed, setRevealed] = usePersistentState(`${storeKey}:revealed`, {});
