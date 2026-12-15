@@ -14,7 +14,7 @@ const AWS_LOGO =
 
 // ---------- cheatsheet ----------
 
-const CheatsheetItem = ({ item, visuals }) => (
+const CheatsheetItem = ({ item, visuals, renderItem }) => (
   <div className="border-l-4 border-blue-500 pl-4">
     <h4 className="font-semibold text-gray-800 mb-2">{item.topic}</h4>
     {item.details && (
@@ -64,6 +64,7 @@ const CheatsheetItem = ({ item, visuals }) => (
         </table>
       </div>
     )}
+    {renderItem && renderItem(item)}
     {visuals && <devops-visual topic={item.topic} />}
     {item.resources && (
       <div className="mt-3 flex flex-col gap-1">
@@ -75,7 +76,7 @@ const CheatsheetItem = ({ item, visuals }) => (
   </div>
 );
 
-const CheatsheetDomain = ({ data, expanded, toggle, visuals }) => (
+const CheatsheetDomain = ({ data, expanded, toggle, visuals, renderItem }) => (
   <div>
     <h2 className="text-2xl font-bold mb-4 text-gray-800">{data.title}</h2>
     <div className="space-y-6">
@@ -93,7 +94,7 @@ const CheatsheetDomain = ({ data, expanded, toggle, visuals }) => (
             </button>
             {open && (
               <div className="px-6 py-4 space-y-4">
-                {section.content.map((item, i) => <CheatsheetItem key={i} item={item} visuals={visuals} />)}
+                {section.content.map((item, i) => <CheatsheetItem key={i} item={item} visuals={visuals} renderItem={renderItem} />)}
               </div>
             )}
           </div>
@@ -250,7 +251,21 @@ export default function ExamApp({ config }) {
   const { domains, questions, passMark } = config;
   const storeKey = `exam-kit:${config.code}`;
 
-  const [activeTab, setActiveTab] = useState(() => config.code === 'DOP-C02' && window.location.hash === '#cheatsheet' ? 'cheatsheet' : 'overview');
+  // #overview, #cheatsheet, #practice, #mock or #resources opens that tab.
+  const tabFromHash = () => {
+    const h = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    return TABS.some((t) => t.id === h) ? h : 'overview';
+  };
+  const [activeTab, setActiveTabState] = useState(tabFromHash);
+  const setActiveTab = (id) => {
+    setActiveTabState(id);
+    try { window.history.replaceState(null, '', `#${id}`); } catch { /* ignore */ }
+  };
+  useEffect(() => {
+    const on = () => setActiveTabState(tabFromHash());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
   const [expanded, setExpanded] = useState({});
   const [selected, setSelected] = usePersistentState(`${storeKey}:selected`, {});
   const [revealed, setRevealed] = usePersistentState(`${storeKey}:revealed`, {});
@@ -384,7 +399,8 @@ export default function ExamApp({ config }) {
               <CheatsheetDomain
                 key={data.title}
                 data={data}
-                visuals={config.code === 'DOP-C02'}
+                visuals={config.inlineVisuals ?? config.code === 'DOP-C02'}
+                renderItem={config.renderItem}
                 expanded={expanded}
                 toggle={(k) => setExpanded((p) => ({ ...p, [k]: !p[k] }))}
               />
