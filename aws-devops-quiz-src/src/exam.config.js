@@ -1,6 +1,7 @@
 import { shuffleOptions } from '../../shared/exam-kit/scoring.js';
 import { cheatsheet } from './data/cheatsheet.js';
 import { questions } from './data/questions.js';
+import { skills } from './data/skills.js';
 
 export const domains = [
   {
@@ -93,6 +94,8 @@ export default {
   cheatsheetTip:
     'DOP-C02 rewards "the most automated, managed, least-effort" answer. When two options both work, prefer the one using a managed AWS feature over custom scripts or manual steps.',
   questions: shuffleOptions(questions),
+  skills,
+  mockExam: { questions: 75, minutes: 180 },
   resources: [
     {
       title: 'Official AWS Resources',
@@ -122,6 +125,7 @@ export default {
   studyTips: [
     'Build one pipeline end to end: GitHub → CodeBuild → CodeDeploy blue/green to ECS, with an alarm-based rollback',
     'Deploy a StackSet to an OU and watch automatic deployment to a new account',
+    'Take the timed Mock Exam several times: each draws a fresh 75-question set weighted like the real exam',
     'Practise eliminating answers: anything manual, cron-based or custom when a managed feature exists is usually wrong',
     'Learn the CodeDeploy hook order for EC2, ECS and Lambda by heart',
     'Time yourself: about 2.4 minutes per question on the real exam',

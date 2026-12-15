@@ -42,3 +42,9 @@ export const AlertCircle = (p) => (
 export const RotateCcw = (p) => (
   <Icon {...p}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></Icon>
 );
+export const Timer = (p) => (
+  <Icon {...p}><path d="M10 2h4M12 14l3-3" /><circle cx="12" cy="14" r="8" /></Icon>
+);
+export const Flag = (p) => (
+  <Icon {...p}><path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5" /></Icon>
+);

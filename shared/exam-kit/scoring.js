@@ -65,8 +65,18 @@ export const shuffleOptions = (questions) =>
   });
 
 // Checks a question bank for mistakes. Returns a list of problems (empty = OK).
-export const validateBank = (domains, questions) => {
+export const validateBank = (domains, questions, skills = null, minPerSkill = 1) => {
   const problems = [];
+  if (skills) {
+    for (const q of questions) {
+      if (!q.skill || !skills[q.skill]) problems.push(`Question ${q.id}: unknown skill ${q.skill}`);
+      else if (Number(q.skill.split('.')[0]) !== q.domain) problems.push(`Question ${q.id}: skill ${q.skill} is not in domain ${q.domain}`);
+    }
+    for (const id of Object.keys(skills)) {
+      const n = questions.filter((q) => q.skill === id).length;
+      if (n < minPerSkill) problems.push(`Skill ${id} (${skills[id]}): only ${n} question(s), need ${minPerSkill}`);
+    }
+  }
   const domainIds = new Set(domains.map((d) => d.id));
   const seen = new Set();
   for (const q of questions) {
@@ -90,4 +100,33 @@ export const validateBank = (domains, questions) => {
     if (new Set(q.options).size !== q.options.length) problems.push(`${where}: duplicate options`);
   }
   return problems;
+};
+
+// Picks a mock exam: `total` questions split across domains by their weight
+// (largest remainder), random within each domain, then shuffled.
+// `rand` can be passed in for tests.
+export const pickMockExam = (questions, domains, total, rand = Math.random) => {
+  const weights = domains.map((d) => parseFloat(d.weight) || 0);
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  const raw = weights.map((w) => (w / sum) * total);
+  const counts = raw.map(Math.floor);
+  let left = total - counts.reduce((a, b) => a + b, 0);
+  raw
+    .map((r, i) => [r - Math.floor(r), i])
+    .sort((a, b) => b[0] - a[0])
+    .forEach(([, i]) => {
+      if (left > 0) { counts[i] += 1; left -= 1; }
+    });
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const picked = domains.flatMap((d, i) =>
+    shuffle(questions.filter((q) => q.domain === d.id)).slice(0, counts[i]),
+  );
+  return shuffle(picked).map((q) => q.id);
 };

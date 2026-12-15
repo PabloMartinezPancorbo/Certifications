@@ -191,6 +191,18 @@ export const cheatsheet = [
               'Queue workers: scale on backlog per instance (queue depth divided by instances), not raw queue size.',
             ],
           },
+          {
+            topic: 'Containers, serverless and caching',
+            details: [
+              'ECS on EC2: capacity providers with managed scaling grow the Auto Scaling group to fit tasks; Service Auto Scaling scales task count.',
+              'EKS: Horizontal Pod Autoscaler for pods; Karpenter, Cluster Autoscaler or EKS Auto Mode for nodes; Fargate profiles for serverless pods.',
+              'Lambda: account concurrency is shared; reserved concurrency guarantees and caps; provisioned concurrency removes cold starts.',
+              'API Gateway: stage/method throttling, usage plans with API keys, response caching, X-Ray tracing per stage.',
+              'Put SQS in front of fragile downstream systems and limit consumer concurrency.',
+              'Cache hot reads with ElastiCache (Multi-AZ with automatic failover) or CloudFront; keep app servers stateless.',
+              'NLB cross-zone load balancing is off by default; ALB has it on. NAT gateways are zonal: one per AZ.',
+            ],
+          },
         ],
       },
       {
@@ -365,6 +377,12 @@ export const cheatsheet = [
                 ['Config + conformance packs', 'Compliance rules, remediation, compliance score'],
                 ['Secrets Manager', 'Secret storage with automatic rotation and cross-account sharing'],
                 ['KMS', 'Customer managed keys, key policies, grants, automatic rotation'],
+                ['CloudHSM', 'Single-tenant HSMs under your control (FIPS 140-2 Level 3); KMS custom key store'],
+                ['AWS WAF', 'Layer 7 rules on CloudFront, ALB, API Gateway: managed rule groups, rate-based rules, bot control'],
+                ['Firewall Manager', 'Applies WAF, Shield Advanced, security group and Network Firewall policies across the organization'],
+                ['Network Firewall', 'Stateful VPC firewall with domain lists and IPS rules'],
+                ['Shield Advanced', 'DDoS protection with response team access and cost protection'],
+                ['Security Lake', 'Central security data lake in OCSF format'],
               ],
             },
             details: [

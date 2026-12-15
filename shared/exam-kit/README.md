@@ -1,7 +1,7 @@
 # exam-kit
 
 Shared engine for the exam-prep apps in this repo: the Overview, Cheatsheet,
-Practice Questions and Resources tabs, scoring, per-domain stats, saved
+Practice Questions, Mock Exam and Resources tabs, scoring, per-domain stats, saved
 progress and the end-of-test celebration.
 
 ## Use it in a new exam app
@@ -22,8 +22,23 @@ progress and the end-of-test celebration.
 | `domains` | `[{ id, name, weight, tasks? }]` |
 | `cheatsheet` | `[{ title, sections: [{ title, content: [{ topic, details, table?, resources? }] }] }]` |
 | `questions` | `[{ id, domain, question, options, correct, explanation, reference? }]` — `correct` is an index, or an array of indexes for "Choose TWO/THREE" |
+| `skills` | Optional `{ '1.1a': 'label' }`; questions carry `skill`, the validator checks coverage |
+| `mockExam` | Optional `{ questions: 75, minutes: 180 }` for the timed mock exam |
 | `resources` | `[{ title, links: [{ name, url }] }]` |
 
 Icons are inline SVGs in `icons.jsx`, so no icon package is needed. Vite needs `resolve.dedupe` for `react` and `react-dom`, and
 Tailwind's `content` must include `../shared/**/*.{js,jsx}`; both are already
 set in the DevOps app's config.
+
+## Files
+
+- `ExamApp.jsx` — the app shell and tabs
+- `MockExam.jsx` — timed exam weighted by domain, question map, flags, results
+- `ui.jsx` — question card, text helpers, saved state
+- `scoring.js` — scoring, shuffle, mock-exam picker, question validator (no React)
+- `icons.jsx`, `themes.js`, `exam-kit.css`
+
+## Building without GitHub Actions
+
+If Actions can't run, build with esbuild and commit `docs/<app>/` directly;
+see the commit "Publish DevOps Pro quiz build" for the exact commands.
