@@ -119,3 +119,30 @@ finish();assert(app.innerHTML.includes('Why it is right:')&&app.innerHTML.includ
 true;`;
 assert.equal(vm.runInNewContext(pre+content+'\n'+script+'\n'+rationaleChecks),true);
 console.log('All question option rationale checks passed');
+
+const integratedChecks = `
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+tab='learn';domain=0;render();
+assert(primaryTabs.map(t=>t[0]).join(',')==='overview,learn,practice,mastery','Four primary destinations');
+const integratedSims=[...app.innerHTML.matchAll(/data-embed-sim="([^"]+)"/g)].map(m=>m[1]);
+assert(integratedSims.length===simulations.length&&new Set(integratedSims).size===simulations.length,'All experiments mapped once');
+const integratedLabs=[...app.innerHTML.matchAll(/id="guided-([^"]+)"/g)].map(m=>m[1]);
+assert(integratedLabs.length===labs.length-1&&new Set(integratedLabs).size===labs.length-1,'All objective labs mapped once; readiness is library-only');
+assert(CSA_CHEATS.every(c=>taskIndex.some(t=>t.id===comparisonObjectives[c.id])),'All comparison tables mapped');
+const scenarios=[
+ ['query',{grouping:'Active AND (High OR Medium)'},'2</strong>'],
+ ['query',{grouping:'(Active AND High) OR Medium'},'3</strong>'],
+ ['analytics',{dept:'HR'},'4</strong>'],
+ ['import',{incoming:'EMP-001',coalesce:true},'UPDATE</strong>'],
+ ['import',{incoming:'EMP-001',coalesce:false},'INSERT</strong>'],
+ ['catalog',{approval:'Approved'},'Created'],
+ ['catalog',{approval:'Rejected'},'Item rejected'],
+ ['acl',{deny:true,table:true,field:true},'ALLOW</strong>'],
+ ['acl',{deny:true,table:true,field:false},'DENY</strong>'],
+ ['updates',{complete:true,preview:true,conflict:false},'READY</strong>'],
+ ['updates',{complete:true,preview:true,conflict:true},'BLOCKED</strong>']
+];
+for(const [id,inputs,wanted] of scenarios)assert(liveExperimentMarkup(id,k=>!!inputs[k],k=>inputs[k]).includes(wanted),id+' '+wanted);
+true;`;
+assert.equal(vm.runInNewContext(pre+content+'\n'+script+'\n'+integratedChecks),true);
+console.log('Unified study navigation, contextual resources and six live workbenches passed');
