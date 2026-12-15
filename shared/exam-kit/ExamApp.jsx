@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle, BookOpen, Brain, CheckCircle, ChevronDown, ChevronRight,
   ExternalLink, FileText, RotateCcw, Target,
-} from 'lucide-react';
+} from './icons.jsx';
 import { domainStats, isAnswerCorrect, isMultiple, scoreTier, summarize } from './scoring.js';
 import { themes } from './themes.js';
 import './exam-kit.css';

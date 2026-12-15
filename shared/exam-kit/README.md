@@ -24,6 +24,6 @@ progress and the end-of-test celebration.
 | `questions` | `[{ id, domain, question, options, correct, explanation, reference? }]` — `correct` is an index, or an array of indexes for "Choose TWO/THREE" |
 | `resources` | `[{ title, links: [{ name, url }] }]` |
 
-Vite needs `resolve.dedupe` for `react`, `react-dom` and `lucide-react`, and
+Icons are inline SVGs in `icons.jsx`, so no icon package is needed. Vite needs `resolve.dedupe` for `react` and `react-dom`, and
 Tailwind's `content` must include `../shared/**/*.{js,jsx}`; both are already
 set in the DevOps app's config.
