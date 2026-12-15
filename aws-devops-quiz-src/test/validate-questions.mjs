@@ -68,3 +68,76 @@ for (const d of domains) {
 }
 if (vproblems.length) { console.error(vproblems.join('\n')); process.exit(1); }
 console.log(`${lessons.length} lessons, ${Object.keys(diagrams).length} hand-drawn diagrams: layout OK on desktop and phone.`);
+
+// ---------- cheatsheet structure, self-tests and matchers ----------
+import { buildCheatsheet, itemPool } from '../src/data/build-cheatsheet.js';
+import { layout } from '../src/data/cheatsheet-layout.js';
+import { hookOrder, sorters, spotFault, patternChallenges, sampleEvents, filterChallenges, sampleLogs, evaluateScp } from '../src/visuals/testers-data.js';
+import { matches, parsePattern } from '../src/visuals/match/event-pattern.js';
+import { compileFilter } from '../src/visuals/match/log-filter.js';
+
+const cp = [];
+const { domains: sheet, intro } = buildCheatsheet();
+const used = new Map();
+const lessonUse = new Map();
+const testerIds = [...Object.keys(sorters), 'hookOrder', 'spotFault', 'eventPattern', 'logFilter', 'scpChecker'];
+const sectionIds = new Set();
+for (const d of layout) for (const s of d.sections) {
+  if (sectionIds.has(s.id)) cp.push(`Section id ${s.id} is used twice`);
+  sectionIds.add(s.id);
+  if (!s.summary) cp.push(`Section ${s.id}: no summary`);
+  for (const sk of s.skills) if (!skills[sk]) cp.push(`Section ${s.id}: unknown skill ${sk}`);
+  let docs = 0;
+  for (const it of s.items) {
+    if (it.base) used.set(it.base, (used.get(it.base) || 0) + 1);
+    if (it.lesson) { lessonUse.set(it.lesson, (lessonUse.get(it.lesson) || 0) + 1); docs += 1; }
+    if (it.tester && !testerIds.includes(it.tester)) cp.push(`Section ${s.id}: unknown tester ${it.tester}`);
+    if (it.tester || it.visual || it.resources) docs += 1;
+    if (it.base && itemPool().get(it.base)?.resources) docs += 1;
+  }
+  if (!docs) cp.push(`Section ${s.id}: no AWS docs link anywhere in it`);
+}
+const deliberatelyDropped = ['DR strategies']; // replaced by the DR lab
+for (const topic of itemPool().keys()) {
+  const n = used.get(topic) || 0;
+  if (n === 0 && !deliberatelyDropped.includes(topic)) cp.push(`Cheatsheet item "${topic}" is not placed in any section`);
+  if (n > 1) cp.push(`Cheatsheet item "${topic}" appears ${n} times`);
+}
+for (const l of lessons) if (!lessonUse.has(l.id)) cp.push(`Lesson ${l.id} is not placed in any section`);
+for (const sk of Object.keys(skills)) {
+  if (!layout.some((d) => d.sections.some((s) => s.skills.includes(sk)))) cp.push(`Skill ${sk} has no cheatsheet section`);
+}
+if (!intro || !sheet.every((d) => d.sections.at(-1).recapSection)) cp.push('Intro or recap sections missing');
+
+for (const [id, so] of Object.entries(sorters)) for (const r of so.rounds) if (!so.options.includes(r.answer)) cp.push(`Sorter ${id}: answer "${r.answer}" is not an option`);
+for (const set of hookOrder.sets) if (new Set(set.items).size !== set.items.length) cp.push(`Hook order ${set.name}: duplicates`);
+for (const sc of spotFault.scenarios) {
+  cp.push(...checkSpec(sc.spec).filter((e) => !/docs link|walkthrough/.test(e)));
+  if (!sc.spec.nodes.some((x) => x.id === sc.fault)) cp.push(`Spot the fault ${sc.spec.id}: fault node missing`);
+}
+
+// Every tester challenge must be solvable, and its starting text must not already solve it.
+const patternSolutions = [
+  { source: ['aws.config'], detail: { newEvaluationResult: { complianceType: ['NON_COMPLIANT'] } } },
+  { source: ['aws.guardduty'], detail: { severity: [{ numeric: ['>=', 7] }] } },
+  { source: ['aws.ec2'], 'detail-type': ['EC2 Instance State-change Notification'], detail: { state: ['stopped', 'terminated'] } },
+  { 'detail-type': ['AWS API Call via CloudTrail'], detail: { eventName: [{ prefix: 'AuthorizeSecurityGroup' }] } },
+];
+patternChallenges.forEach((c, i) => {
+  const hits = (p) => sampleEvents.filter((e) => matches(p, e.event)).map((e) => e.id).sort().join();
+  if (hits(patternSolutions[i]) !== [...c.target].sort().join()) cp.push(`Pattern task ${i + 1}: reference solution does not solve it`);
+  const start = parsePattern(c.start);
+  if (start.pattern && hits(start.pattern) === [...c.target].sort().join()) cp.push(`Pattern task ${i + 1}: already solved at start`);
+});
+const filterSolutions = ['{ $.status >= 500 }', '{ $.path = "/api/orders*" && $.latencyMs > 1000 }', '?ERROR ?WARN -{', '{ $.path != "/health" }'];
+filterChallenges.forEach((c, i) => {
+  const run = (p) => { const f = compileFilter(p); return f.test ? sampleLogs.map((l, k) => (f.test(l) ? k : -1)).filter((k) => k >= 0).join() : `ERR ${f.error}`; };
+  if (run(filterSolutions[i]) !== c.target.join()) cp.push(`Filter task ${i + 1}: reference solution gives ${run(filterSolutions[i])}`);
+  if (run(c.start) === c.target.join()) cp.push(`Filter task ${i + 1}: already solved at start`);
+});
+if (evaluateScp('dev', 'ec2:RunInstances', 'us-east-1').allowed) cp.push('SCP: should deny EC2 outside allowed Regions');
+if (!evaluateScp('dev', 'iam:CreateRole', 'us-east-1').allowed) cp.push('SCP: global services should pass');
+if (!evaluateScp('mgmt', 'ec2:RunInstances', 'us-east-1').allowed) cp.push('SCP: management account is never restricted');
+
+if (cp.length) { console.error(cp.join('\n')); process.exit(1); }
+console.log(`Cheatsheet: ${sectionIds.size} sections, every item and lesson placed once, every skill covered; ${testerIds.length} self-tests all solvable.`);

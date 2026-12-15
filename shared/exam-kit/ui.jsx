@@ -52,7 +52,7 @@ export const usePersistentState = (key, initial) => {
   return [value, setValue];
 };
 
-export const QuestionCard = ({ question, number, domainName, skillName, selected, revealed, onSelect, onReveal }) => {
+export const QuestionCard = ({ question, number, domainName, skillName, selected, revealed, onSelect, onReveal, revise }) => {
   const multiple = isMultiple(question);
   const picked = selected ?? (multiple ? [] : undefined);
   const answered = multiple ? picked.length > 0 : picked !== undefined;
@@ -122,6 +122,9 @@ export const QuestionCard = ({ question, number, domainName, skillName, selected
             <div className="space-y-2">
               <p className="text-gray-700 text-sm">{renderInlineCode(question.explanation)}</p>
               {question.reference && <ResourceLink href={question.reference.url} small>{question.reference.name}</ResourceLink>}
+              {!correct && revise && (
+                <a href={revise.href} className="inline-block text-sm font-medium text-indigo-700 hover:text-indigo-900">Revise this: {revise.label} →</a>
+              )}
             </div>
           </div>
         </div>

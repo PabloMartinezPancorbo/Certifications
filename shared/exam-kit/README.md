@@ -52,3 +52,16 @@ see the commit "Publish DevOps Pro quiz build" for the exact commands.
   from a list of steps) and `checkSpec()` (tests fail on overlaps or long labels).
 - `Lab.jsx` gives the controls | visual | readout frame used by interactive labs.
 - Apps plug extra cheatsheet content in with `config.renderItem(item)`.
+
+## Cheatsheet features (Cheatsheet.jsx, SelfTests.jsx)
+
+- Sections carry `id`, `summary` and `skills`. Skills link the cheatsheet to the
+  question bank: a score per section, "Test this topic" (filters Practice to
+  those skills) and "Revise this" on wrong answers (practice and mock review).
+- Navigation: sticky domain chips, search, expand/collapse all, deep links
+  `#cheatsheet/<section-id>`, and `#recap` (printable traps + comparison tables;
+  items marked `recap: true`).
+- `config.cheatsheetIntro` renders a section above the domains.
+- Self-tests: `ScenarioSorter`, `OrderTester`, `SpotTheFault` (tap the broken
+  node in a FlowDiagram), plus `FlowDiagram` props `onNode`, `marks`, `bare`,
+  and `StepList` for processes that are a sequence rather than an architecture.

@@ -1,29 +1,9 @@
 import { shuffleOptions } from '../../shared/exam-kit/scoring.js';
-import { cheatsheet as baseCheatsheet } from './data/cheatsheet.js';
-import { compare, moreTopics, traps } from './data/cheatsheet-extras.js';
-import { lessonSection, renderItem } from './visuals/render.jsx';
+import { buildCheatsheet } from './data/build-cheatsheet.js';
+import { renderItem } from './visuals/render.jsx';
 
-// Full cheatsheet per domain: exam traps first, then the base sections (plus
-// any extra topic), the architecture lessons with diagrams and labs, and the
-// "which service?" comparisons.
-export const cheatsheet = baseCheatsheet.map((d, i) => {
-  const id = i + 1;
-  const sections = d.sections.map((s, k) => {
-    let content = s.content;
-    if (k === d.sections.length - 1 && moreTopics[id]) content = [...content, moreTopics[id]];
-    if (id === 1 && s.title.startsWith('Deployment strategies')) content = [{ topic: 'CodeDeploy hook order, animated', visual: 'hooks' }, ...content];
-    return { ...s, content };
-  });
-  return {
-    ...d,
-    sections: [
-      { title: 'Exam traps', content: [{ topic: 'Details that rule out wrong answers', details: traps[id] }] },
-      ...sections,
-      lessonSection(id),
-      { title: 'Which service? Comparisons', content: compare[id] },
-    ],
-  };
-});
+const built = buildCheatsheet();
+export const cheatsheet = built.domains;
 import { questions } from './data/questions.js';
 import { skills } from './data/skills.js';
 import { domains } from './data/domains.js';
@@ -55,8 +35,8 @@ export default {
   ],
   domains,
   cheatsheet,
+  cheatsheetIntro: built.intro,
   renderItem,
-  inlineVisuals: false, // PR #3's <devops-visual> panels are replaced by renderItem
   cheatsheetTip:
     'DOP-C02 rewards "the most automated, managed, least-effort" answer. When two options both work, prefer the one using a managed AWS feature over custom scripts or manual steps.',
   questions: shuffleOptions(questions),
@@ -74,7 +54,7 @@ export default {
     {
       title: 'AWS Documentation',
       links: [
-        { name: 'Practicing Continuous Integration and Continuous Delivery on AWS (whitepaper)', url: 'https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/welcome.html' },
+        { name: 'AWS DevOps Guidance (replaces the CI/CD whitepaper)', url: 'https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/welcome.html' },
         { name: 'Well-Architected – Operational Excellence Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html' },
         { name: 'Disaster Recovery of Workloads on AWS (whitepaper)', url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html' },
         { name: 'Organizing Your AWS Environment Using Multiple Accounts', url: 'https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/organizing-your-aws-environment.html' },
