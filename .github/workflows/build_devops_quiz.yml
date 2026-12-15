@@ -1,0 +1,47 @@
+name: Build DevOps Pro Quiz
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'aws-devops-quiz-src/**'
+      - 'shared/exam-kit/**'
+      - '.github/workflows/build_devops_quiz.yml'
+
+jobs:
+  build-devops-quiz:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    defaults:
+      run:
+        working-directory: aws-devops-quiz-src
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate questions
+        run: npm test
+
+      - name: Build with Vite
+        run: npm run build
+
+      - name: Commit build
+        run: |
+          git config --global user.email "action@github.com"
+          git config --global user.name  "GitHub Action"
+          git add -f "../docs/aws-devops-quiz"
+          git diff --quiet --cached || git commit -m "Build aws-devops-quiz"
+          git pull --rebase
+          git push
