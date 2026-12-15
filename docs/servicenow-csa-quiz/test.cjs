@@ -67,3 +67,34 @@ assert.equal(r.fullLessonChecks,30);assert.equal(r.chapterSections,127);assert(r
 for(const k of ['noLegacyVisuals','modelCatalog','modelBusiness','modelPolicy'])assert.equal(r[k],true,k);
 assert.equal(r.labStepTotal,162);for(const k of ['simDesigns','completeLabGuides','installBlocked','installReady','responsiveTopologies','stepCountOK','labRendered'])assert.equal(r[k],true,k);
 console.log(JSON.stringify(r,null,2));
+
+
+const modeChecks = `
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+domain=1;tab='practice';practice();
+assert(app.innerHTML.includes('data-style="exam"')&&app.innerHTML.includes('data-style="practice"'),'Both modes available');
+start('practice','1.1','practice');
+assert(session.mode==='practice'&&!session.deadline,'Topic practice untimed');
+let q=session.items[0];session.answers[q.id]=q.a.slice();session.marked[q.id]=true;practice();
+assert(app.innerHTML.includes('Official reference')&&app.innerHTML.includes('result good'),'Practice feedback visible');
+const prior=saved.mocks.length;
+start('practice','1.1','exam');
+assert(session.mode==='exam'&&session.fullMock===false&&session.items.every(q=>q.c2==='1.1'),'Focused topic exam');
+q=session.items[0];session.answers[q.id]=q.a.slice();session.marked[q.id]=true;practice();
+assert(!app.innerHTML.includes('data-check=')&&!app.innerHTML.includes('Official reference')&&!app.innerHTML.includes('result good'),'Exam feedback withheld');
+assert(session.deadline-session.startedAt===session.items.length*90000,'Focused exam duration');
+switchTab('learn');assert(tab==='practice','Exam focus');
+finish();assert(saved.mocks.length===prior&&app.innerHTML.includes('Official reference'),'Focused exam review separate from mocks');
+domain=0;start('exam');
+assert(session.fullMock&&session.items.length===60&&session.deadline-session.startedAt===5400000,'Full mock duration');
+session.items.forEach(q=>session.answers[q.id]=q.a.slice());finish();
+assert(saved.mocks.length===prior+1&&app.innerHTML.includes('100%'),'Full mock history');
+for(const pool of ['practice','wrong','unseen','advanced','supplementary']){
+  domain=0;const candidate=coreQuestions.find(q=>!q.supplementary);saved.answers[candidate.id]=false;
+  start(pool,undefined,'exam');
+  assert(session.mode==='exam'&&session.fullMock===false&&session.pool===pool&&session.items.length<=60,'Focused '+pool);
+  assert(session.items.every(q=>pool==='supplementary'?q.supplementary:!q.supplementary),'Pool integrity '+pool);
+}
+true;`;
+assert.equal(vm.runInNewContext(pre+content+'\n'+script+'\n'+modeChecks),true);
+console.log('CSA practice/exam mode checks passed');
