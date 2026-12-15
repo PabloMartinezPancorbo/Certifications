@@ -98,3 +98,24 @@ for(const pool of ['practice','wrong','unseen','advanced','supplementary']){
 true;`;
 assert.equal(vm.runInNewContext(pre+content+'\n'+script+'\n'+modeChecks),true);
 console.log('CSA practice/exam mode checks passed');
+
+
+const rationaleChecks=`
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+for(const q of questions){
+  const review=answerReview(q,[]);
+  assert(q.x.length===q.o.length&&q.x.every(x=>x.trim()&&!/^(correct|incorrect|wrong|right)[.!]?$/i.test(x.trim()))&&q.e.trim(),q.id+' rationale');
+  assert((review.match(/class="answer-text"/g)||[]).length===q.o.length,q.id+' coverage');
+  assert((review.match(/Why it is right:/g)||[]).length===q.a.length,q.id+' correct labels');
+  assert((review.match(/Why it is wrong:/g)||[]).length===q.o.length-q.a.length,q.id+' incorrect labels');
+}
+start('practice');
+const multi=session.items.find(q=>q.a.length>1);
+const wrong=multi.o.findIndex((o,i)=>!multi.a.includes(i));
+const review=answerReview(multi,[multi.a[0],wrong]);
+assert(review.includes('Missed correct answer')&&review.includes('Your answer · incorrect')&&review.includes('Your answer · correct'),'Multi-select feedback');
+start('exam');assert(!app.innerHTML.includes('Why it is right:'),'Exam feedback withheld');
+finish();assert(app.innerHTML.includes('Why it is right:')&&app.innerHTML.includes('Unanswered'),'Exam feedback after submission');
+true;`;
+assert.equal(vm.runInNewContext(pre+content+'\n'+script+'\n'+rationaleChecks),true);
+console.log('All question option rationale checks passed');
