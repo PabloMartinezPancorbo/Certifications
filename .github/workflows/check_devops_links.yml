@@ -1,0 +1,22 @@
+name: Check DevOps quiz AWS docs links
+
+# Weekly, and on demand. Fails (and emails the repo owner) if any AWS
+# documentation link used by the DevOps Pro quiz stops working.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws-devops-quiz-src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check links
+        run: npm run check-links

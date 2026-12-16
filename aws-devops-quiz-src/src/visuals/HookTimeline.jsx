@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { VisualFrame } from '../../../shared/exam-kit/FlowDiagram.jsx';
+import React, { useCallback, useRef, useState } from 'react';
+import { useNarrow, VisualFrame } from '../../../shared/exam-kit/FlowDiagram.jsx';
 import { useTicker } from '../../../shared/exam-kit/Lab.jsx';
 
 // CodeDeploy lifecycle events per platform. `script: false` = run by CodeDeploy, not scriptable.
@@ -49,6 +49,8 @@ export default function HookTimeline({ doc }) {
   const [track, setTrack] = useState(0);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const box = useRef(null);
+  const narrow = useNarrow(box, 640);
   const t = TRACKS[track];
   const tick = useCallback(() => setI((x) => {
     if (x >= TRACKS[track].hooks.length - 1) { setPlaying(false); return x; }
@@ -69,29 +71,57 @@ export default function HookTimeline({ doc }) {
           <button key={x.name} className="xk-btn" aria-pressed={track === k} onClick={() => { setTrack(k); setI(0); setPlaying(false); }}>{x.name.split(' (')[0]}</button>
         ))}
       </div>
-      <div style={{ padding: '14px 20px 4px', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        {t.hooks.map(([h, sc], k) => (
-          <React.Fragment key={h + k}>
-            <button
-              onClick={() => { setPlaying(false); setI(k); }}
-              className="xk-mono"
-              style={{
-                fontSize: 12,
-                padding: '7px 10px',
-                borderRadius: 999,
-                cursor: 'pointer',
-                border: `1.5px ${sc ? 'solid' : 'dashed'} ${k === i ? '#007a6f' : sc ? '#0d2434' : '#8c9bab'}`,
-                background: k === i ? '#007a6f' : sc ? '#0d2434' : 'transparent',
-                color: k === i || sc ? '#fff' : '#5a6d80',
-                boxShadow: k === i ? '0 0 14px rgba(0,122,111,.45)' : 'none',
-                transition: 'all .3s',
-              }}
-            >
-              {h}
-            </button>
-            {k < t.hooks.length - 1 && <span style={{ color: '#8c9bab' }}>→</span>}
-          </React.Fragment>
-        ))}
+      <div ref={box}>
+        {narrow ? (
+          <ol className="xk-vtl" aria-label="Lifecycle events in order">
+            {t.hooks.map(([h, sc], k) => (
+              <li key={h + k}>
+                <span
+                  className="dot"
+                  style={{
+                    background: k === i ? '#007a6f' : sc ? '#0d2434' : '#fff',
+                    color: k === i || sc ? '#fff' : '#5a6d80',
+                    border: sc || k === i ? 'none' : '1.5px dashed #8c9bab',
+                  }}
+                >
+                  {k + 1}
+                </span>
+                <button
+                  onClick={() => { setPlaying(false); setI(k); }}
+                  className="xk-mono"
+                  style={{ fontSize: 13, padding: '6px 10px', borderRadius: 8, cursor: 'pointer', border: 0, background: k === i ? '#e2eff0' : 'transparent', color: sc ? '#112638' : '#5a6d80', fontWeight: k === i ? 600 : 500 }}
+                >
+                  {h}{sc ? '' : ' · CodeDeploy'}
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div style={{ padding: '14px 20px 4px', display: 'flex', flexWrap: 'wrap', gap: '8px 0', alignItems: 'center' }}>
+            {t.hooks.map(([h, sc], k) => (
+              <span key={h + k} style={{ display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
+                <button
+                  onClick={() => { setPlaying(false); setI(k); }}
+                  className="xk-mono"
+                  style={{
+                    fontSize: 12,
+                    padding: '7px 10px',
+                    borderRadius: 999,
+                    cursor: 'pointer',
+                    border: `1.5px ${sc ? 'solid' : 'dashed'} ${k === i ? '#007a6f' : sc ? '#0d2434' : '#8c9bab'}`,
+                    background: k === i ? '#007a6f' : sc ? '#0d2434' : 'transparent',
+                    color: k === i || sc ? '#fff' : '#5a6d80',
+                    boxShadow: k === i ? '0 0 14px rgba(0,122,111,.45)' : 'none',
+                    transition: 'all .3s',
+                  }}
+                >
+                  {h}
+                </button>
+                {k < t.hooks.length - 1 && <span style={{ color: '#8c9bab', padding: '0 6px' }}>→</span>}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
       <div className="xk-steps">
         <div className="xk-progress"><i style={{ width: `${((i + 1) / t.hooks.length) * 100}%` }} /></div>

@@ -84,6 +84,18 @@ export const layout = [
             resources: [doc('Lambda function aliases', 'lambda/latest/dg/configuration-aliases.html')],
           },
           {
+            topic: 'Feature flags and dynamic configuration (AWS AppConfig)',
+            details: [
+              'Separates configuration and feature flags from code: change behaviour without a deployment.',
+              'Deployment strategies roll a change out with linear or exponential growth over a set time, then watch alarms for a final bake time.',
+              'CloudWatch alarms attached to the environment roll the configuration back automatically if they fire during a deployment.',
+              'Validators (a Lambda function, or JSON Schema for free-form configuration) reject bad configuration before it is deployed.',
+              'Apps read through the AppConfig Agent or the data API, which caches and polls for changes.',
+              'Exam pattern: "turn a feature on for 10% of users and roll back if errors rise, without redeploying" → AppConfig.',
+            ],
+            resources: [doc('What is AWS AppConfig?', 'appconfig/latest/userguide/what-is-appconfig.html')],
+          },
+          {
             topic: 'EKS deployments',
             details: [
               'Kubernetes Deployments roll out with maxSurge / maxUnavailable; readiness probes decide when a pod gets traffic.',

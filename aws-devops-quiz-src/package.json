@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node test/validate-questions.mjs"
+    "test": "node test/validate-questions.mjs",
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "react": "^18.2.0",
