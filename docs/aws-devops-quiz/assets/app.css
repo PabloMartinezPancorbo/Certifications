@@ -1627,7 +1627,9 @@
 .xk-label rect { fill: var(--xk-bg); }
 .xk-lane rect { fill: color-mix(in srgb, var(--xk-panel) 55%, transparent); stroke: var(--xk-line); stroke-dasharray: 6 5; }
 .xk-lane text { font: 500 10.5px var(--xk-sans); letter-spacing: .12em; text-transform: uppercase; fill: var(--xk-muted); }
-.xk-packet { fill: var(--xk-accent); }
+.xk-packet { fill: var(--xk-accent); animation: xk-packet-in .25s .12s both; }
+/* Hide the first frame, before animateMotion has moved the packet off (0,0). */
+@keyframes xk-packet-in { from { opacity: 0; } }
 .xk-packet.bad { fill: var(--xk-neg); }
 .xk-steps { border-top: 1px solid var(--xk-line); padding: 14px 20px 16px; display: grid; gap: 10px; }
 .xk-steprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

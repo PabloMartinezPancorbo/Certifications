@@ -6,9 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const base = __dirname;
 const server = http.createServer((req,res)=>{
-  const file = {'/':'index.html','/index.html':'index.html','/content.js':'content.js','/official-visuals.js':'official-visuals.js'}[req.url];
+  const file = {'/':'index.html','/index.html':'index.html','/content.js':'content.js','/official-visuals.js':'official-visuals.js','/plus.js':'plus.js','/plus.css':'plus.css'}[req.url];
   if(!file){res.writeHead(404);return res.end('not found');}
-  res.writeHead(200,{'Content-Type':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8'});
+  res.writeHead(200,{'Content-Type':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8'});
   res.end(fs.readFileSync(path.join(base,file)));
 });
 (async()=>{
@@ -68,7 +68,7 @@ const server = http.createServer((req,res)=>{
         await lesson.locator(':scope > summary').click();
       }
       assert.equal(await page.locator('#nav button').count(),4);
-      assert.equal(await page.locator('#study-nav button').count(),5);
+      assert.equal(await page.locator('#study-nav button').count(),6);
       const queryLesson=page.locator('[id="lesson-3.1"]');
       await queryLesson.locator('summary').first().click();
       await queryLesson.locator('.study-resource').filter({hasText:'Interactive experiments'}).locator('summary').first().click();
