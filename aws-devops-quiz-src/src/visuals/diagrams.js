@@ -42,7 +42,7 @@ export const diagrams = {
       { title: 'Build and test once', text: 'CodeBuild compiles and runs the tests. A non-zero exit code fails the stage, so nothing broken moves on.', nodes: ['pipe', 'build'], edges: [1] },
       { title: 'Encrypted artifact', text: 'The artifact goes to a versioned S3 bucket encrypted with a customer managed KMS key. The AWS managed aws/s3 key cannot be shared with another account.', nodes: ['build', 'bucket', 'kms'], edges: [2, 3] },
       { title: 'Assume the deploy role', text: 'The pipeline assumes a role in production whose trust policy names the tooling account. The key policy and bucket policy must also allow that role.', nodes: ['pipe', 'role'], edges: [4] },
-      { title: 'Deploy the same artifact', text: 'CloudFormation in production reads the exact artifact that was tested. Cross-Region actions need an artifact bucket in each Region too.', nodes: ['role', 'cfn', 'bucket'], edges: [5, 6] },
+      { title: 'Deploy the same artifact', text: 'CloudFormation in production (or a CodeDeploy action, as many exam answers use; both are valid deploy actions) reads the exact artifact that was tested. Cross-Region actions need an artifact bucket in each Region too.', nodes: ['role', 'cfn', 'bucket'], edges: [5, 6] },
       { title: 'Release', text: 'The stack update rolls out the new version; alarms or rollback triggers can revert it automatically.', nodes: ['cfn', 'app'], edges: [7] },
     ],
   },

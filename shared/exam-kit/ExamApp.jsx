@@ -2,107 +2,16 @@
 // Each exam supplies a config object (see aws-devops-quiz-src/src/exam.config.js)
 // and renders <ExamApp config={config} />.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Brain, ChevronDown, ChevronRight, FileText, RotateCcw, Target, Timer } from './icons.jsx';
+import { BookOpen, Brain, FileText, RotateCcw, Target, Timer } from './icons.jsx';
+import Cheatsheet, { Recap } from './Cheatsheet.jsx';
 import { domainStats, scoreTier, summarize } from './scoring.js';
-import { QuestionCard, renderInlineCode, ResourceLink, splitSentences, usePersistentState } from './ui.jsx';
+import { QuestionCard, ResourceLink, usePersistentState } from './ui.jsx';
 import MockExam from './MockExam.jsx';
 import { themes } from './themes.js';
 import './exam-kit.css';
 
 const AWS_LOGO =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/2560px-Amazon_Web_Services_Logo.svg.png';
-
-// ---------- cheatsheet ----------
-
-const CheatsheetItem = ({ item, visuals, renderItem }) => (
-  <div className="border-l-4 border-blue-500 pl-4">
-    <h4 className="font-semibold text-gray-800 mb-2">{item.topic}</h4>
-    {item.details && (
-      <ul className="list-disc list-inside space-y-1 text-gray-600 text-sm">
-        {item.details.map((detail, i) =>
-          typeof detail === 'string' ? (
-            <li key={i}>{renderInlineCode(detail)}</li>
-          ) : (
-            <li key={i} className="list-none ml-1">
-              <div className="flex items-start gap-2">
-                <span className="text-gray-500">⤷</span>
-                <span className="text-gray-700 text-sm font-semibold">{detail.name}:</span>
-              </div>
-              <div className="ml-6 mt-1 space-y-0.5">
-                {splitSentences(detail.text).map((s, j) => (
-                  <div key={j} className="flex items-start gap-2">
-                    <span className="text-gray-400">→</span>
-                    <span className="text-gray-600 text-sm">{renderInlineCode(s)}</span>
-                  </div>
-                ))}
-              </div>
-            </li>
-          ),
-        )}
-      </ul>
-    )}
-    {item.table && (
-      <div className="mt-4 overflow-x-auto">
-        {item.table.title && <p className="text-sm font-semibold text-gray-700 mb-2">{item.table.title}</p>}
-        <table className="min-w-full border border-gray-300 text-sm">
-          <thead className="bg-gray-100">
-            <tr>
-              {item.table.headers.map((h) => (
-                <th key={h} className="border border-gray-300 px-3 py-2 text-left font-semibold text-gray-700">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {item.table.rows.map((row, r) => (
-              <tr key={r} className="hover:bg-gray-50">
-                {row.map((cell, c) => (
-                  <td key={c} className="border border-gray-300 px-3 py-2 text-gray-600">{renderInlineCode(cell)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-    {renderItem && renderItem(item)}
-    {visuals && <devops-visual topic={item.topic} />}
-    {item.resources && (
-      <div className="mt-3 flex flex-col gap-1">
-        {item.resources.map((r) => (
-          <ResourceLink key={r.url} href={r.url} small>{r.name}</ResourceLink>
-        ))}
-      </div>
-    )}
-  </div>
-);
-
-const CheatsheetDomain = ({ data, expanded, toggle, visuals, renderItem }) => (
-  <div>
-    <h2 className="text-2xl font-bold mb-4 text-gray-800">{data.title}</h2>
-    <div className="space-y-6">
-      {data.sections.map((section, idx) => {
-        const key = `${data.title}-${idx}`;
-        const open = !!expanded[key];
-        return (
-          <div key={key} className="bg-white rounded-lg shadow-md overflow-hidden">
-            <button
-              onClick={() => toggle(key)}
-              className="w-full px-6 py-4 bg-gray-50 hover:bg-gray-100 transition-colors flex items-center justify-between text-left"
-            >
-              <h3 className="text-lg font-semibold text-gray-800">{section.title}</h3>
-              {open ? <ChevronDown className="w-5 h-5 text-gray-600 shrink-0" /> : <ChevronRight className="w-5 h-5 text-gray-600 shrink-0" />}
-            </button>
-            {open && (
-              <div className="px-6 py-4 space-y-4">
-                {section.content.map((item, i) => <CheatsheetItem key={i} item={item} visuals={visuals} renderItem={renderItem} />)}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
 
 // ---------- practice ----------
 
@@ -251,28 +160,39 @@ export default function ExamApp({ config }) {
   const { domains, questions, passMark } = config;
   const storeKey = `exam-kit:${config.code}`;
 
-  // #overview, #cheatsheet, #practice, #mock or #resources opens that tab.
-  const tabFromHash = () => {
+  // #overview, #cheatsheet, #practice, #mock, #resources or #recap opens that
+  // view; #cheatsheet/<section-id> also opens and scrolls to a section.
+  const parseHash = () => {
     const h = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
-    return TABS.some((t) => t.id === h) ? h : 'overview';
+    const [tab, section] = h.split('/');
+    return { tab: TABS.some((t) => t.id === tab) || tab === 'recap' ? tab : 'overview', section: section || null };
   };
-  const [activeTab, setActiveTabState] = useState(tabFromHash);
+  const [activeTab, setActiveTabState] = useState(() => parseHash().tab);
+  const [deepLink, setDeepLink] = useState(() => {
+    const { section } = parseHash();
+    return section ? { id: section, n: 0 } : null;
+  });
   const setActiveTab = (id) => {
     setActiveTabState(id);
     try { window.history.replaceState(null, '', `#${id}`); } catch { /* ignore */ }
   };
   useEffect(() => {
-    const on = () => setActiveTabState(tabFromHash());
+    const on = () => {
+      const { tab, section } = parseHash();
+      setActiveTabState(tab);
+      if (section) setDeepLink((d) => ({ id: section, n: (d?.n || 0) + 1 }));
+      if (tab === 'recap') window.scrollTo({ top: 0 });
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  const [expanded, setExpanded] = useState({});
   const [selected, setSelected] = usePersistentState(`${storeKey}:selected`, {});
   const [revealed, setRevealed] = usePersistentState(`${storeKey}:revealed`, {});
   const [filter, setFilter] = useState(null);
   // When on, holds the ids already checked at the moment it was switched on,
   // so a question stays visible (with its explanation) after you check it.
   const [onlyOpen, setOnlyOpen] = useState(null);
+  const [topicFilter, setTopicFilter] = useState(null); // { title, skills, sectionId }
   const [showFloating, setShowFloating] = useState(false);
   const [celebration, setCelebration] = useState(null);
   const scoreRef = useRef(null);
@@ -281,7 +201,33 @@ export default function ExamApp({ config }) {
   const summary = summarize(questions, selected, revealed);
   const tier = scoreTier(summary, passMark);
   const stats = domainStats(domains, questions, selected, revealed);
-  const visible = questions.filter((q) => (filter === null || q.domain === filter) && (!onlyOpen || !onlyOpen[q.id]));
+  const visible = questions.filter((q) => (filter === null || q.domain === filter)
+    && (!onlyOpen || !onlyOpen[q.id])
+    && (!topicFilter || topicFilter.skills.includes(q.skill)));
+
+  // Cheatsheet <-> questions: each skill's home section, and per-section scores.
+  const allSections = useMemo(() => (config.cheatsheet || []).flatMap((d) => d.sections), [config.cheatsheet]);
+  const skillHome = useMemo(() => {
+    const m = {};
+    allSections.forEach((sec) => (sec.skills || []).forEach((sk) => { if (!m[sk]) m[sk] = sec; }));
+    return m;
+  }, [allSections]);
+  const sectionScore = (sec) => {
+    if (!sec.skills || !sec.skills.length) return null;
+    return summarize(questions.filter((q) => sec.skills.includes(q.skill)), selected, revealed);
+  };
+  const testTopic = (sec) => {
+    setTopicFilter({ title: sec.title, skills: sec.skills, sectionId: sec.id });
+    setFilter(null);
+    setOnlyOpen(null);
+    setActiveTab('practice');
+    window.scrollTo({ top: 0 });
+  };
+  const reviseFor = (q) => {
+    const sec = skillHome[q.skill];
+    if (!sec) return null;
+    return { label: sec.title, href: `#cheatsheet/${sec.id}` };
+  };
 
   // Celebrate once, when the last question is checked.
   const finished = summary.answered === summary.total && summary.total > 0;
@@ -322,7 +268,7 @@ export default function ExamApp({ config }) {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <div className={`${theme.header} text-white py-8`}>
+      <div className={`${theme.header} text-white py-8 print:hidden`}>
         <div className="max-w-7xl mx-auto px-4">
           <h1 className="text-3xl font-bold mb-2">{config.title}</h1>
           <p className={theme.subtitle}>{config.subtitle}</p>
@@ -333,7 +279,7 @@ export default function ExamApp({ config }) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="bg-white rounded-lg shadow-md p-1 mb-6">
+        <div className="bg-white rounded-lg shadow-md p-1 mb-6 print:hidden">
           <div className="flex flex-wrap gap-1">
             {TABS.map(({ id, label, Icon }) => (
               <button
@@ -389,24 +335,10 @@ export default function ExamApp({ config }) {
         )}
 
         {activeTab === 'cheatsheet' && (
-          <div className="space-y-6">
-            {config.cheatsheetTip && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-blue-800 text-sm">💡 <strong>Pro Tip:</strong> {config.cheatsheetTip}</p>
-              </div>
-            )}
-            {config.cheatsheet.map((data) => (
-              <CheatsheetDomain
-                key={data.title}
-                data={data}
-                visuals={config.inlineVisuals ?? config.code === 'DOP-C02'}
-                renderItem={config.renderItem}
-                expanded={expanded}
-                toggle={(k) => setExpanded((p) => ({ ...p, [k]: !p[k] }))}
-              />
-            ))}
-          </div>
+          <Cheatsheet config={config} theme={theme} openTarget={deepLink} sectionScore={sectionScore} onTest={testTopic} />
         )}
+
+        {activeTab === 'recap' && <Recap config={config} />}
 
         {activeTab === 'practice' && (
           <div>
@@ -429,6 +361,18 @@ export default function ExamApp({ config }) {
             <ScoreCard ref={scoreRef} summary={summary} tier={tier} />
             <DomainStats stats={stats} passMark={passMark} filter={filter} setFilter={setFilter} theme={theme} />
 
+            {topicFilter && (
+              <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-indigo-900">
+                  Testing <b>{topicFilter.title}</b>: {visible.length} question{visible.length === 1 ? '' : 's'}
+                </span>
+                <span className="flex gap-2">
+                  <a href={`#cheatsheet/${topicFilter.sectionId}`} className="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white text-sm text-indigo-800">Back to the section</a>
+                  <button onClick={() => setTopicFilter(null)} className="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white text-sm text-indigo-800">Show all questions</button>
+                </span>
+              </div>
+            )}
+
             <label className="flex items-center gap-2 mb-4 text-gray-700">
               <input type="checkbox" checked={!!onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked ? { ...revealed } : null)} />
               Show only questions I haven't checked yet ({visible.length} shown)
@@ -441,6 +385,7 @@ export default function ExamApp({ config }) {
                 number={questions.indexOf(q) + 1}
                 domainName={domainName[q.domain]}
                 skillName={config.skills?.[q.skill]}
+                revise={reviseFor(q)}
                 selected={selected[q.id]}
                 revealed={!!revealed[q.id]}
                 onSelect={(value) => setSelected((p) => ({ ...p, [q.id]: value }))}
@@ -450,7 +395,7 @@ export default function ExamApp({ config }) {
           </div>
         )}
 
-        {activeTab === 'mock' && <MockExam config={config} theme={theme} />}
+        {activeTab === 'mock' && <MockExam config={config} theme={theme} reviseFor={reviseFor} />}
 
         {activeTab === 'resources' && (
           <div className="bg-white rounded-lg shadow-md p-6">

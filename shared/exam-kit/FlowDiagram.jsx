@@ -61,12 +61,19 @@ export const VisualFrame = ({ kicker, title, caption, doc, children, foot }) => 
   </figure>
 );
 
-const Node = ({ n, p, on, dim, w }) => {
+const Node = ({ n, p, on, dim, w, mark, onClick }) => {
   const x = p.x - w / 2;
   const y = p.y - NODE_H / 2;
   const color = KIND_COLORS[n.kind] || KIND_COLORS.user;
   return (
-    <g className={`xk-node${on ? ' on' : ''}${dim ? ' dim' : ''}`}>
+ <g
+      className={`xk-node${on ? ' on' : ''}${dim ? ' dim' : ''}${mark ? ` ${mark}` : ''}${onClick ? ' click' : ''}`}
+      onClick={onClick ? () => onClick(n.id) : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(n.id); } } : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      role={onClick ? 'button' : undefined}
+      aria-label={onClick ? `${n.label}, ${n.sub || ''}` : undefined}
+    >
       <rect className="box" x={x} y={y} width={w} height={NODE_H} rx="12" filter={on ? 'url(#xk-glow)' : undefined} />
       <rect x={x + 10} y={p.y - 15} width="30" height="30" rx="8" fill={color} />
       <text className="ic" x={x + 25} y={p.y + 4} textAnchor="middle">{n.icon}</text>
@@ -97,7 +104,7 @@ const Packets = ({ d, on, bad, dashed, i }) => [0, 1].map((k) => (
 ));
 
 // Phone layout: one readable column, grouped by lane.
-const StackSvg = ({ spec, id, cur, onNodes, onEdges, reduced }) => {
+const StackSvg = ({ spec, id, cur, onNodes, onEdges, reduced, marks, onNode }) => {
   const { pos, lanes, height } = stackLayout(spec);
   let arcs = 0;
   return (
@@ -123,13 +130,15 @@ const StackSvg = ({ spec, id, cur, onNodes, onEdges, reduced }) => {
         );
       })}
       {spec.nodes.map((n) => (
-        <Node key={n.id} n={n} w={STACK.BOX_W} p={pos[n.id]} on={onNodes.has(n.id)} dim={cur && !onNodes.has(n.id)} />
+        <Node key={n.id} n={n} w={STACK.BOX_W} p={pos[n.id]} on={onNodes.has(n.id)} dim={cur && !onNodes.has(n.id)} mark={marks?.[n.id]} onClick={onNode} />
       ))}
     </svg>
   );
 };
 
-export default function FlowDiagram({ spec }) {
+// `onNode` makes nodes clickable; `marks` maps node id -> 'good' | 'bad'.
+// `bare` renders only the drawing (no frame, no walkthrough) for embedding.
+export default function FlowDiagram({ spec, onNode, marks, bare }) {
   const wrap = useRef(null);
   const vertical = useNarrow(wrap);
   const reduced = useReducedMotion();
@@ -154,16 +163,10 @@ export default function FlowDiagram({ spec }) {
   }, [playing, step, steps.length]);
 
   const id = `xk-${spec.id}`;
-  return (
-    <VisualFrame
-      kicker={spec.kicker || 'Architecture'}
-      title={spec.title}
-      caption={spec.caption}
-      doc={spec.doc}
-    >
+  const canvas = (
       <div className="xk-canvas" ref={wrap}>
         {vertical ? (
-          <StackSvg spec={spec} id={id} cur={cur} onNodes={onNodes} onEdges={onEdges} reduced={reduced} />
+          <StackSvg spec={spec} id={id} cur={cur} onNodes={onNodes} onEdges={onEdges} reduced={reduced} marks={marks} onNode={onNode} />
         ) : (
         <svg viewBox={`0 0 ${size.w} ${size.h}`} role="img" aria-label={`${spec.title} diagram`}>
           <defs>
@@ -214,11 +217,21 @@ export default function FlowDiagram({ spec }) {
             );
           })}
           {spec.nodes.map((n) => (
-            <Node key={n.id} n={n} w={W} p={pos[n.id]} on={onNodes.has(n.id)} dim={cur && !onNodes.has(n.id)} />
+            <Node key={n.id} n={n} w={W} p={pos[n.id]} on={onNodes.has(n.id)} dim={cur && !onNodes.has(n.id)} mark={marks?.[n.id]} onClick={onNode} />
           ))}
         </svg>
         )}
       </div>
+  );
+  if (bare) return canvas;
+  return (
+    <VisualFrame
+      kicker={spec.kicker || 'Architecture'}
+      title={spec.title}
+      caption={spec.caption}
+      doc={spec.doc}
+    >
+      {canvas}
       {steps.length > 0 && (
         <div className="xk-steps">
           <div className="xk-progress"><i style={{ width: `${(step / steps.length) * 100}%` }} /></div>
@@ -256,3 +269,21 @@ export default function FlowDiagram({ spec }) {
     </VisualFrame>
   );
 }
+
+// Numbered steps with service tiles: for processes that are a sequence,
+// not an architecture.
+export const StepList = ({ kicker, title, caption, doc, steps }) => (
+  <VisualFrame kicker={kicker || 'How it works'} title={title} caption={caption} doc={doc}>
+    <ol className="xk-steplist">
+      {steps.map((s, i) => (
+        <li key={s.name}>
+          <span className="xk-steptile" style={{ background: KIND_COLORS[s.kind] || KIND_COLORS.user }}>{s.icon}</span>
+          <div>
+            <b>{i + 1}. {s.name}</b> <span className="xk-stepsvc">{s.service}</span>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </VisualFrame>
+);

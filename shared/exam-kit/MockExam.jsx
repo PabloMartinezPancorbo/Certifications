@@ -51,7 +51,7 @@ const Start = ({ config, mock, history, onStart, theme }) => (
   </div>
 );
 
-const Results = ({ config, attempt, exam, onRetake, theme }) => {
+const Results = ({ config, attempt, exam, onRetake, theme, reviseFor }) => {
   const [show, setShow] = useState('wrong');
   const domainName = Object.fromEntries(config.domains.map((d) => [d.id, d.name]));
   const all = Object.fromEntries(exam.map((q) => [q.id, true]));
@@ -109,6 +109,7 @@ const Results = ({ config, attempt, exam, onRetake, theme }) => {
           domainName={domainName[q.domain]}
           skillName={config.skills?.[q.skill]}
           selected={attempt.answers[q.id]}
+          revise={reviseFor ? reviseFor(q) : null}
           revealed
           onSelect={() => {}}
           onReveal={() => {}}
@@ -118,7 +119,7 @@ const Results = ({ config, attempt, exam, onRetake, theme }) => {
   );
 };
 
-export default function MockExam({ config, theme }) {
+export default function MockExam({ config, theme, reviseFor }) {
   const mock = { questions: 75, minutes: 180, ...(config.mockExam || {}) };
   const key = `exam-kit:${config.code}:mock`;
   const [attempt, setAttempt] = usePersistentState(key, null);
@@ -166,7 +167,7 @@ export default function MockExam({ config, theme }) {
   };
 
   if (!attempt || !exam.length) return <Start config={config} mock={mock} history={history} onStart={start} theme={theme} />;
-  if (attempt.submittedAt) return <Results config={config} attempt={attempt} exam={exam} onRetake={() => setAttempt(null)} theme={theme} />;
+  if (attempt.submittedAt) return <Results config={config} attempt={attempt} exam={exam} onRetake={() => setAttempt(null)} theme={theme} reviseFor={reviseFor} />;
 
   const idx = Math.min(attempt.current, exam.length - 1);
   const q = exam[idx];
