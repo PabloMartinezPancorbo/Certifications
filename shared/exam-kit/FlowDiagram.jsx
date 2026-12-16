@@ -97,9 +97,10 @@ const Defs = ({ id }) => (
   </defs>
 );
 
+// Negative begin: packets start mid-path instead of waiting at (0,0).
 const Packets = ({ d, on, bad, dashed, i }) => [0, 1].map((k) => (
   <circle key={k} r={on ? 4.5 : 3.2} className={`xk-packet${bad ? ' bad' : ''}`} opacity={on ? 1 : 0.55}>
-    <animateMotion dur={`${dashed ? 3.6 : 2.4}s`} begin={`${k * (dashed ? 1.8 : 1.2) + (i % 4) * 0.3}s`} repeatCount="indefinite" path={d} />
+    <animateMotion dur={`${dashed ? 3.6 : 2.4}s`} begin={`${-(k * (dashed ? 1.8 : 1.2) + (i % 4) * 0.3) || 0}s`} repeatCount="indefinite" path={d} />
   </circle>
 ));
 
@@ -203,7 +204,7 @@ export default function FlowDiagram({ spec, onNode, marks, bare }) {
                 <path id={`${id}-p${i}`} d={path.d} markerEnd={`url(#${id}-arrow)`} />
                 {show && [0, 1].map((k) => (
                   <circle key={k} r={on ? 4.5 : 3.2} className={`xk-packet${e.bad ? ' bad' : ''}`} opacity={on ? 1 : 0.55}>
-                    <animateMotion dur={`${e.dashed ? 3.6 : 2.4}s`} begin={`${k * (e.dashed ? 1.8 : 1.2) + (i % 4) * 0.3}s`} repeatCount="indefinite" path={path.d} />
+                    <animateMotion dur={`${e.dashed ? 3.6 : 2.4}s`} begin={`${-(k * (e.dashed ? 1.8 : 1.2) + (i % 4) * 0.3) || 0}s`} repeatCount="indefinite" path={path.d} />
                   </circle>
                 ))}
               </g>

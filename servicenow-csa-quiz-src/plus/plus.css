@@ -1,0 +1,87 @@
+/* CSA add-on styles. The shared exam-kit visuals.css is prepended at build time. */
+.vk-plus .xk-visual {
+  --xk-bg: #f6faf8; --xk-glow: #e3f4eb; --xk-panel: #fff; --xk-ink: #17332d; --xk-muted: #526b64;
+  --xk-faint: #8ea59d; --xk-line: #dce7e2; --xk-accent: #087454; --xk-active: #103c33;
+  --xk-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  margin: 0 0 14px;
+}
+@media (prefers-color-scheme: dark) {
+  .vk-plus .xk-visual {
+    --xk-bg: #13211d; --xk-glow: #1c3a30; --xk-panel: #1a2924; --xk-ink: #e6eeea; --xk-muted: #a9bdb4;
+    --xk-faint: #6f8a80; --xk-line: #364a42; --xk-accent: #82d3ad; --xk-active: #82d3ad;
+  }
+  .vk-plus .xk-btn.primary, .vk-plus .xk-btn[aria-pressed="true"], .vk-plus .xk-chip.placed { color: #0b1a15; }
+  .vk-plus .xk-feedback.ok { background: #1d3a2f; border-color: #2f6b55; }
+  .vk-plus .xk-feedback.no, .vk-plus .xk-node.bad rect.box, .vk-plus .xk-opts .xk-btn.wrong, .vk-plus .xk-chip.wrong { background: #422b2d; }
+  .vk-plus .xk-node.good rect.box { fill: #1d3a2f; }
+  .vk-plus .xk-chip { background: var(--xk-panel); color: var(--xk-ink); border-color: var(--xk-ink); }
+}
+/* The app styles every <button>; keep the kit's own look inside the widgets. */
+.vk-plus .xk-btn, .vk-plus .xk-chip { line-height: 1.3; }
+.vk-plus .xk-btn:hover { border-color: var(--xk-line); }
+.vk-plus .xk-chip:hover { border-color: var(--xk-ink); }
+.vk-plus { margin: 26px 0 10px; display: grid; gap: 4px; }
+.vk-plus > .section-eyebrow { margin-bottom: 6px; }
+.vk-plus .xk-steprow > span:last-child { flex-wrap: wrap; }
+
+/* Lesson badges */
+.vk-badges { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.lesson summary .vk-badges + .lesson-complete { margin-left: 8px; }
+.vk-badge { font: 600 11px/1 system-ui, sans-serif; padding: 5px 7px; border-radius: 6px; background: var(--soft); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vk-badge.good { background: #dff3e8; color: #0b6a47; }
+.vk-badge.mid { background: #fbf0d9; color: #85580f; }
+.vk-badge.low { background: #fbe4e1; color: #9b2e26; }
+.vk-badge.vis { background: transparent; border: 1px solid var(--line); color: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  .vk-badge.good { background: #1d3a2f; color: #9cdbb7; }
+  .vk-badge.mid { background: #493a24; color: #e5ba78; }
+  .vk-badge.low { background: #422b2d; color: #f6a4a5; }
+}
+@media (max-width: 600px) { .vk-badge.vis { display: none; } }
+
+/* Revise link on answers */
+.revise-link { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--accent); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; min-height: 40px; text-align: left; }
+.revise-link { flex-wrap: wrap; }
+.revise-link small { color: var(--muted); font-weight: 400; flex-basis: 100%; }
+
+/* Lesson search */
+.vk-search { display: grid; gap: 6px; margin: -10px 0 22px; }
+.vk-search label { font-weight: 650; }
+.vk-search input { width: min(100%, 650px); }
+.vk-search small:empty { display: none; }
+
+/* Open lesson header stays visible while reading (below the sticky tab bar). */
+details.lesson[open] > summary { position: sticky; top: var(--vk-top, 0px); z-index: 4; background: var(--card); }
+
+/* Recap */
+.vk-recap-domain { margin: 22px 0; }
+.vk-recap-domain h3 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 19px; margin: 0 0 10px; }
+.vk-recap-domain h3 small { font-weight: 500; font-size: 12px; color: var(--muted); }
+.vk-dnum { font: 700 12px/1 system-ui, sans-serif; background: var(--soft); color: var(--accent); padding: 6px 8px; border-radius: 7px; }
+.vk-recap-lesson { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+.vk-recap-lesson p { margin: 6px 0 0; font-size: 14px; }
+.vk-recap-lesson ul { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--muted); display: grid; gap: 3px; }
+.vk-recap-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.vk-link { border: 0; background: none; padding: 0; font-weight: 700; color: var(--ink); text-align: left; min-height: 0; }
+.vk-link:hover { color: var(--accent); }
+
+/* Phones: a shorter header so lessons start sooner. */
+@media (max-width: 600px) {
+  header { padding: 14px 16px 12px !important; }
+  header .kicker, header .wrap > div:first-child > p { display: none; }
+  header h1 { font-size: 28px !important; margin: 0 !important; }
+  header .brandline { margin-bottom: 8px !important; }
+  header .study-tools { margin-top: 8px; }
+  header .study-tools button { min-height: 32px; }
+}
+
+@media print {
+  header, nav, #study-nav, footer, .vk-noprint, .toast { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { padding: 0; }
+  .vk-recap-lesson { break-inside: avoid; border-color: #ccc; }
+  .vk-recap-domain { break-before: auto; }
+}
+.lesson > summary .lesson-title { min-width: 0; overflow-wrap: anywhere; }
+.vk-badges { flex-shrink: 0; }
+@media (max-width: 420px) { .vk-badge:not(.good):not(.mid):not(.low) { display: none; } }

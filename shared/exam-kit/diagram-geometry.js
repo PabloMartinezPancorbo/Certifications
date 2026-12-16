@@ -11,6 +11,8 @@ export const NODE_W = 150;
 export const NODE_H = 58;
 export const LABEL_MAX = 13;
 export const SUB_MAX = 18;
+// Official documentation hosts a diagram may link to.
+export const DOC_HOSTS = /^https:\/\/(docs\.aws\.amazon\.com|www\.servicenow\.com\/docs)\//;
 
 // Specs can ask for wider boxes (nodeW 180) for longer labels.
 export const nodeW = (spec) => spec.nodeW || NODE_W;
@@ -78,7 +80,7 @@ export const checkSpec = (spec) => {
     (s.nodes || []).forEach((n) => { if (!ids.has(n)) out.push(`${where}: step ${i + 1} highlights missing node ${n}`); });
     (s.edges || []).forEach((e) => { if (!spec.edges[e]) out.push(`${where}: step ${i + 1} highlights missing edge ${e}`); });
   });
-  if (!spec.doc || !/^https:\/\/docs\.aws\.amazon\.com\//.test(spec.doc.url)) out.push(`${where}: needs an AWS docs link`);
+  if (!spec.doc || !DOC_HOSTS.test(spec.doc.url)) out.push(`${where}: needs an official docs link`);
   if (!spec.steps || spec.steps.length < 3) out.push(`${where}: needs a walkthrough of 3+ steps`);
   return out;
 };

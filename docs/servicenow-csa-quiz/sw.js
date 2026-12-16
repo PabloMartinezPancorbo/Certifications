@@ -1,7 +1,7 @@
 /* Only this application's local, public study resources are cached. */
-const PREFIX='csa-study-pwa-', CACHE=PREFIX+'v1';
+const PREFIX='csa-study-pwa-', CACHE=PREFIX+'v2';
 const BASE=new URL('./',self.location.href);
-const files=['index.html','content.js','official-visuals.js','pwa.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
+const files=['index.html','content.js','official-visuals.js','pwa.js','plus.js','plus.css','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
 const urls=files.map(p=>new URL(p,BASE).href);
 const HOME=urls[0];
 self.addEventListener('install',event=>{

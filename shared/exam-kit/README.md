@@ -65,3 +65,20 @@ see the commit "Publish DevOps Pro quiz build" for the exact commands.
 - Self-tests: `ScenarioSorter`, `OrderTester`, `SpotTheFault` (tap the broken
   node in a FlowDiagram), plus `FlowDiagram` props `onNode`, `marks`, `bare`,
   and `StepList` for processes that are a sequence rather than an architecture.
+
+## Without React (vanilla/)
+
+For apps that are not React (the ServiceNow CSA app is plain HTML and JS),
+`vanilla/` renders the same diagrams and self-tests from the same spec format
+and styles (`visuals.css`), using the same `diagram-geometry.js`:
+
+```js
+import { mountFlow, mountSorter, mountOrder, mountFault } from '../shared/exam-kit/vanilla/index.js';
+mountFlow(el, spec, { docLabel: 'ServiceNow docs' });   // diagram + Play / Previous / Next
+mountSorter(el, { title, options, rounds });            // "which one?" scenarios
+mountOrder(el, { title, prompt, sets });                 // tap items in order
+mountFault(el, { title, scenarios });                    // tap the broken node
+```
+
+Bundle with esbuild (`--format=iife`) and ship `visuals.css` next to it.
+`checkSpec()` accepts AWS and ServiceNow docs links.
