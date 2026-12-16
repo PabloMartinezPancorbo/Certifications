@@ -119,15 +119,31 @@ export const specFromSteps = ({ id, kicker, title, caption, doc, steps, topology
 // Phone layout: one column of full-width boxes in reading order, grouped by
 // lane. Consecutive nodes are joined by straight connectors; other edges
 // arc around the right-hand side.
-export const STACK = { W: 330, BOX_X: 10, BOX_W: 278, BOX_H: 56, GAP: 30, LANE_HEAD: 28 };
+export const STACK = { W: 330, BOX_X: 10, BOX_H: 56, GAP: 30, LANE_HEAD: 28, TRACK_STEP: 12, MIN_BOX_W: 222, MAX_BOX_W: 262 };
 
 export const stackLayout = (spec) => {
   const laneOf = (n) => (spec.lanes || []).findIndex((l) => n.x >= l.x && n.x <= l.x + l.w && n.y >= l.y && n.y <= l.y + l.h);
-  const order = [...spec.nodes].sort((a, b) => {
+  const sorted = [...spec.nodes].sort((a, b) => {
     const la = laneOf(a);
     const lb = laneOf(b);
     return (la < 0 ? 99 : la) - (lb < 0 ? 99 : lb) || a.x - b.x || a.y - b.y;
   });
+  // Follow the flow: after a node, place its next step (same lane) directly
+  // beneath it, so chains stay together and need no side arrows.
+  const order = [];
+  const seen = new Set();
+  const next = (n) => spec.edges
+    .filter((e) => e.from === n.id)
+    .map((e) => sorted.find((m) => m.id === e.to))
+    .find((m) => m && !seen.has(m.id) && laneOf(m) === laneOf(n));
+  for (const start of sorted) {
+    let n = seen.has(start.id) ? null : start;
+    while (n) {
+      order.push(n);
+      seen.add(n.id);
+      n = next(n);
+    }
+  }
   const pos = {};
   const lanes = [];
   let y = 8;
@@ -142,22 +158,71 @@ export const stackLayout = (spec) => {
       }
       current = li;
     }
-    pos[n.id] = { x: STACK.BOX_X + STACK.BOX_W / 2, y: y + STACK.BOX_H / 2, index };
+    pos[n.id] = { y: y + STACK.BOX_H / 2, index };
     y += STACK.BOX_H + STACK.GAP;
   });
   if (lanes.length && lanes[lanes.length - 1].bottom === undefined) lanes[lanes.length - 1].bottom = y - STACK.GAP + 10;
-  return { pos, lanes, height: y - STACK.GAP + 16 };
+  // Give every non-neighbour edge its own gutter track; shortest spans inside.
+  const arcs = spec.edges
+    .map((e, i) => ({ i, a: pos[e.from], b: pos[e.to] }))
+    .filter((r) => Math.abs(r.a.index - r.b.index) !== 1)
+    .map((r) => ({ ...r, top: Math.min(r.a.y, r.b.y), bottom: Math.max(r.a.y, r.b.y) }));
+  arcs.sort((x, z) => (x.bottom - x.top) - (z.bottom - z.top) || x.top - z.top);
+  const tracks = [];
+  for (const r of arcs) {
+    let t = 0;
+    while ((tracks[t] || []).some((o) => !(r.bottom + 10 < o.top || r.top - 10 > o.bottom))) t += 1;
+    (tracks[t] = tracks[t] || []).push(r);
+    r.track = t;
+  }
+  const gutter = 14 + Math.max(1, tracks.length) * STACK.TRACK_STEP + 8;
+  const boxW = Math.max(STACK.MIN_BOX_W, Math.min(STACK.MAX_BOX_W, STACK.W - STACK.BOX_X - gutter));
+  Object.values(pos).forEach((p) => { p.x = STACK.BOX_X + boxW / 2; });
+  const trackOf = Object.fromEntries(arcs.map((r) => [r.i, r.track]));
+  return { pos, lanes, height: y - STACK.GAP + 16, boxW, trackOf };
 };
 
-export const stackEdgePath = (a, b, level) => {
+// Routes for the phone layout. Neighbours in reading order get a short
+// straight connector; every other edge runs as a right-angled line in its own
+// track in the right-hand gutter (no two tracks overlap where they run side by
+// side), leaving and entering boxes horizontally at spread-out points.
+export const stackRoutes = (spec, layout) => {
+  const { pos, boxW, trackOf } = layout;
   const h = STACK.BOX_H / 2;
-  if (Math.abs(a.index - b.index) === 1) {
-    const down = b.index > a.index;
-    const y1 = a.y + (down ? h : -h);
-    const y2 = b.y + (down ? -h : h);
-    return { d: `M${a.x},${y1} L${b.x},${y2}`, mid: { x: a.x, y: (y1 + y2) / 2 }, straight: true };
+  const right = STACK.BOX_X + boxW;
+  const arcs = [];
+  const routes = spec.edges.map((e, i) => {
+    const a = pos[e.from];
+    const b = pos[e.to];
+    if (Math.abs(a.index - b.index) === 1) {
+      const down = b.index > a.index;
+      const y1 = a.y + (down ? h : -h);
+      const y2 = b.y + (down ? -h : h);
+      return { i, d: `M${a.x},${y1} L${b.x},${y2}`, mid: { x: a.x, y: (y1 + y2) / 2 }, labelY: (down ? y1 : y2) + 15, straight: true };
+    }
+    const r = { i, a, b, track: trackOf[i], straight: false };
+    arcs.push(r);
+    return r;
+  });
+  // Spread attachment points on each box's right side, outer tracks lowest/highest.
+  const ports = {};
+  arcs.forEach((r) => { [r.a, r.b].forEach((p) => { (ports[p.index] = ports[p.index] || []).push(r); }); });
+  Object.values(ports).forEach((list) => list.sort((x, z) => x.track - z.track));
+  const portY = (p, r) => {
+    const list = ports[p.index];
+    if (list.length === 1) return p.y;
+    const k = list.indexOf(r);
+    const spread = Math.min(11, 34 / (list.length - 1));
+    return p.y + (k - (list.length - 1) / 2) * spread;
+  };
+  const R = 6;
+  for (const r of arcs) {
+    const x = right + 14 + r.track * STACK.TRACK_STEP;
+    const y1 = portY(r.a, r);
+    const y2 = portY(r.b, r);
+    const s = y2 > y1 ? 1 : -1;
+    r.d = `M${right},${y1} H${x - R} Q${x},${y1} ${x},${y1 + s * R} V${y2 - s * R} Q${x},${y2} ${x - R},${y2} H${right + 2}`;
+    r.mid = { x, y: (y1 + y2) / 2 };
   }
-  const right = STACK.BOX_X + STACK.BOX_W;
-  const out = right + 12 + (level % 3) * 9;
-  return { d: `M${right},${a.y} C${out},${a.y} ${out},${b.y} ${right},${b.y}`, mid: { x: out, y: (a.y + b.y) / 2 }, straight: false };
+  return routes;
 };

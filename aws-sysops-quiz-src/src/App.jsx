@@ -48,7 +48,7 @@ const AWSSysOpsExamApp = () => {
         let correctCount = 0;
         Object.keys(showAnswers).forEach(questionId => {
           if (showAnswers[questionId]) {
-            const question = uestions.find(q => q.id === parseInt(questionId));
+            const question = practiceQuestions.find(q => q.id === parseInt(questionId));
             if (question) {
               const isMultiple = Array.isArray(question.correct);
               const selected = selectedAnswers[question.id];

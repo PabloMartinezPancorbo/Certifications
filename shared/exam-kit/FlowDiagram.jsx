@@ -1,7 +1,7 @@
 // Animated architecture diagram with a step-by-step walkthrough.
 // Spec format and layout rules: see diagram-geometry.js.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { canvasSize, edgePath, flip, laneRect, NODE_H, nodeW, STACK, stackEdgePath, stackLayout } from './diagram-geometry.js';
+import { canvasSize, edgePath, flip, laneRect, NODE_H, nodeW, STACK, stackLayout, stackRoutes } from './diagram-geometry.js';
 import './visuals.css';
 
 // Service tile colours by kind (original palette, not AWS artwork).
@@ -105,32 +105,36 @@ const Packets = ({ d, on, bad, dashed, i }) => [0, 1].map((k) => (
 
 // Phone layout: one readable column, grouped by lane.
 const StackSvg = ({ spec, id, cur, onNodes, onEdges, reduced, marks, onNode }) => {
-  const { pos, lanes, height } = stackLayout(spec);
-  let arcs = 0;
+  const layout = stackLayout(spec);
+  const { pos, lanes, height, boxW } = layout;
+  const routes = stackRoutes(spec, layout);
   return (
     <svg className="xk-stack" viewBox={`0 0 ${STACK.W} ${height}`} role="img" aria-label={`${spec.title} diagram`}>
       <Defs id={id} />
       {lanes.map((l) => (
         <g className="xk-lane" key={l.label}>
           <rect x="2" y={l.top} width={STACK.W - 4} height={l.bottom - l.top} rx="14" />
-          <text x="14" y={l.top + 19}>{l.label}</text>
         </g>
       ))}
       {spec.edges.map((e, i) => {
-        const a = pos[e.from];
-        const b = pos[e.to];
-        const path = stackEdgePath(a, b, Math.abs(a.index - b.index) === 1 ? 0 : arcs++);
+        const path = routes[i];
         const on = onEdges.has(i);
         return (
           <g key={`e${i}`} className={`xk-edge${on ? ' on' : ''}${cur && !on ? ' dim' : ''}${e.bad ? ' bad' : ''}${e.dashed ? ' dash' : ''}`}>
             <path d={path.d} markerEnd={`url(#${id}-arrow)`} />
             {!reduced && (cur ? on : true) && <Packets d={path.d} on={on} bad={e.bad} dashed={e.dashed} i={i} />}
-            {e.label && path.straight && <text className="xk-stacklabel" x={path.mid.x + 10} y={path.mid.y + 4}>{e.label}</text>}
+            {e.label && path.straight && <text className="xk-stacklabel" x={path.mid.x + 10} y={path.labelY}>{e.label}</text>}
           </g>
         );
       })}
+      {lanes.map((l) => (
+        <g className="xk-lanelabel" key={`ll-${l.label}`}>
+          <rect x="8" y={l.top + 6} width={l.label.length * 7.6 + 14} height="18" rx="6" />
+          <text x="14" y={l.top + 19}>{l.label}</text>
+        </g>
+      ))}
       {spec.nodes.map((n) => (
-        <Node key={n.id} n={n} w={STACK.BOX_W} p={pos[n.id]} on={onNodes.has(n.id)} dim={cur && !onNodes.has(n.id)} mark={marks?.[n.id]} onClick={onNode} />
+        <Node key={n.id} n={n} w={boxW} p={pos[n.id]} on={onNodes.has(n.id)} dim={cur && !onNodes.has(n.id)} mark={marks?.[n.id]} onClick={onNode} />
       ))}
     </svg>
   );
